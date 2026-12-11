@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Collect recent arXiv papers into the four Daily RUA archives."""
+
+import argparse
+import re
+import time
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from html import escape, unescape
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+ARCHIVE = Path(__file__).resolve().parents[1] / "papers"
+ARXIV_API = "https://export.arxiv.org/api/query"
+ARXIV_RSS = "https://rss.arxiv.org/rss/cs.RO+cs.AI+cs.CV"
+ATOM = "{http://www.w3.org/2005/Atom}"
+OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
+ANNOUNCE_TYPE = "{http://arxiv.org/schemas/atom}announce_type"
+PAGE_SIZE = 100
+START = "<!-- daily-rua:auto:start -->"
+END = "<!-- daily-rua:auto:end -->"
+TABLE_HEAD = "| Date | Paper | Tags | Matched signals |\n| --- | --- | --- | --- |"
+ARXIV_ID = re.compile(r"https?://arxiv\.org/abs/(\d{4}\.\d{4,5})(?:v\d+)?\b")
+QUERY = (
+    '(cat:cs.RO OR cat:cs.AI OR cat:cs.CV) AND '
+    '(abs:"robot-use agent" OR abs:"robot use agent" OR ti:"robot use" OR '
+    'ti:"robot agent" OR ti:"robot control" OR ti:"embodied agent" OR '
+    'ti:"agentic robotics" OR ti:"robotic harness" OR ti:"robotic harnesses")'
+)
+TOPICS = {
+    "training": {
+        "Post-training": r"\b(?:post[- ]train\w*|fine[- ]tun\w*|sft)\b",
+        "Robot-use RL": r"\b(?:robot[- ]use rl|robot[- ]use reinforcement learning|online rl|reinforcement learning)\b",
+    },
+    "benchmarks-and-data": {
+        "Benchmark": r"\b(?:benchmark(?:s|ing)?|testbed|evaluation protocol)\b",
+        "Data curation": r"\b(?:data (?:curation|generation|pipeline|collection)|demonstration(?:s)? (?:generation|collection)|synthetic demonstrations|expert traces|rollout data|dataset generation)\b",
+    },
+    "action-and-control": {
+        "EEF/action": r"\b(?:end[- ]effector|eef|cartesian pose|joint[- ]space|action chunks?|continuous trajector\w*)\b",
+        "IK/FK or planning": r"\b(?:inverse kinematics|forward kinematics|ik solver|fk solver|motion planning|trajectory optimization)\b",
+        "Skills/tools": r"\b(?:skills?|primitives?|tool calls?|tool[- ]use|code[- ]as[- ]policy|programmatic polic\w*|harness\w*)\b",
+    },
+    "efficiency": {
+        "Latency or throughput": r"\b(?:latenc\w*|sub[- ]second|tokens per second|wall[- ]clock|task (?:completion )?time|time cost|speculat\w*|action queues?)\b",
+        "Efficient execution": r"\b(?:asynchronous|real[- ]time|accelerator|inference (?:speed|cost)|efficient robot control)\b",
+    },
+}
+RUA = r"\b(?:robot(?:ic)?[- ]use agents?|robot[- ]use benchmark|agentic robotics|robot[- ]use reinforcement learning)\b"
+PHYSICAL = r"\b(?:robot\w*|manipulat\w*|end[- ]effector|bimanual|real[- ]world execution)\b"
+MODEL = r"\b(?:llms?|vlms?|mllms?|(?:large |vision[- ]|multimodal )+language models?|reasoning models?|coding agents?)\b"
+AGENT = r"\b(?:robot(?:ic)? agents?|embodied agents?|agentic (?:harness\w*|manipulation|robots?)|coding agents?|vlm agents?)\b"
+EXECUTION = r"\b(?:robot(?:ic)? (?:control|motion|execution|manipulation)|robot actions?|closed[- ]loop (?:control|execution)|skill execution|physical task execution|control robots?)\b"
+FIXED_WEIGHTS = r"\b(?:model weights remain fixed|frozen (?:model|vlm|llm)|with fixed model weights|without retraining)\b"
+MODEL_TRAINING = r"\b(?:post[- ]train\w*|fine[- ]tun\w*|sft|robot[- ]use reinforcement learning)\b"
+NO_TRAINING = re.compile(
+    r"\b(?:without|no|zero|requires? no) (?:additional |any |task[- ]specific |target[- ]task |per[- ]task |policy |robot[- ]specific )*(?:post[- ]training|training|fine[- ]tuning|rl)\b"
+)
+DIRECT = r"\b(?:generat\w*|predict\w*|decod\w*|output\w*|emit\w*)\b.{0,95}\b(?:end[- ]effector (?:poses?|actions?)|eef poses?|joint actions?|trajectory chunks?|continuous trajector\w*|action tokens?)\b"
+HARNESS = r"\b(?:tool[- ]augmented|tool calls?|tool[- ]use(?: traces?)?|skill calls?|semantic action units|predefined (?:tools?|skills?|primitives?)|(?:tool|control|robotic) harness)\b"
+
+
+@dataclass(frozen=True)
+class Paper:
+    identifier: str
+    date: str
+    title: str
+    abstract: str
+    from_rss: bool = False
+
+
+def compact(value):
+    return " ".join(unescape(value).split())
+
+
+def normalized(value):
+    return value.lower().translate(str.maketrans({"‑": "-", "–": "-", "—": "-", "−": "-"}))
+
+
+def fetch_xml(url):
+    request = Request(url, headers={"User-Agent": "Daily-RUA/1.0 (+https://github.com/wangskyone/Daily-RUA)"})
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=20) as response:
+                return ET.fromstring(response.read())
+        except HTTPError as error:
+            if error.code not in {429, 500, 502, 503, 504} or attempt == 2:
+                raise
+        except (OSError, ET.ParseError):
+            if attempt == 2:
+                raise
+        time.sleep(5 * (attempt + 1))
+
+
+def paper_from_metadata(url, date, title, abstract, from_rss=False):
+    match = ARXIV_ID.fullmatch(url.strip())
+    if match and title and abstract:
+        return Paper(match[1], date, compact(title), compact(abstract), from_rss)
+    return None
+
+
+def rss_papers():
+    feed = fetch_xml(ARXIV_RSS)
+    channel = feed.find("channel")
+    if channel is None:
+        raise ValueError("arXiv RSS response is missing its channel")
+    papers = {}
+    for item in channel.findall("item"):
+        if item.findtext(ANNOUNCE_TYPE) not in {"new", "cross"}:
+            continue
+        date = parsedate_to_datetime(item.findtext("pubDate")).date().isoformat()
+        abstract = item.findtext("description", "").partition("Abstract:")[2]
+        paper = paper_from_metadata(item.findtext("link", ""), date, item.findtext("title", ""), abstract, from_rss=True)
+        if paper:
+            papers[paper.identifier] = paper
+    return papers
+
+
+def atom_papers():
+    today = datetime.now(timezone.utc).date()
+    start = (today - timedelta(days=7)).strftime("%Y%m%d")
+    stop = today.strftime("%Y%m%d")
+    papers = {}
+    offset = 0
+    while True:
+        url = ARXIV_API + "?" + urlencode({
+            "search_query": f"{QUERY} AND submittedDate:[{start}0000 TO {stop}2359]",
+            "sortBy": "submittedDate",
+            "sortOrder": "descending",
+            "start": offset,
+            "max_results": PAGE_SIZE,
+        })
+        feed = fetch_xml(url)
+        total = int(feed.findtext(OPENSEARCH + "totalResults", "-1"))
+        entries = feed.findall(ATOM + "entry")
+        if total < 0 or (offset < total and not entries):
+            raise ValueError("Unexpected arXiv Atom results")
+        for entry in entries:
+            date = entry.findtext(ATOM + "published", "")[:10]
+            paper = paper_from_metadata(
+                entry.findtext(ATOM + "id", ""), date, entry.findtext(ATOM + "title", ""),
+                entry.findtext(ATOM + "summary", ""),
+            )
+            if paper and date:
+                papers[paper.identifier] = paper
+        offset += len(entries)
+        if offset >= total:
+            return papers
+        time.sleep(3)
+
+
+def collect_metadata():
+    papers = {}
+    successful_sources = 0
+    for name, fetch in (("arXiv RSS", rss_papers), ("arXiv Atom", atom_papers)):
+        try:
+            fetched = fetch()
+        except (OSError, ET.ParseError, ValueError) as error:
+            print(f"{name} unavailable: {error}")
+        else:
+            papers.update(fetched)
+            successful_sources += 1
+            print(f"{name}: {len(fetched)} records")
+    if not successful_sources:
+        raise SystemExit("Both arXiv sources failed. Try again later.")
+    return papers
+
+
+def training_interface(text):
+    direct = bool(re.search(DIRECT, text))
+    tools = bool(re.search(HARNESS, text))
+    if direct and tools:
+        explicit_both = re.search(
+            r"(?:combin\w*|unif\w*|interleav\w*|jointly) [^.]{0,120}(?:tool use|tool calls?)[^.]{0,100}trajectory"
+            r"|(?:interleav\w*|unif\w*|combin\w*) [^.]{0,120}trajectory[^.]{0,100}(?:tool use|tool calls?)",
+            text,
+        )
+        return "Hybrid" if explicit_both else "Training unclear"
+    if direct:
+        return "Native EEF/action"
+    if tools:
+        return "Harness-based"
+    return "Training unclear"
+
+
+def classify(paper):
+    title = normalized(paper.title)
+    text = f"{title}. {normalized(paper.abstract)}"
+    if not re.search(RUA, text):
+        if not all(re.search(pattern, text) for pattern in (MODEL, AGENT, EXECUTION)):
+            return None
+        if not re.search(PHYSICAL, title) and not re.search(EXECUTION, title):
+            return None
+        if re.search(r"\b(?:video annotation|reconstruction)\b", title):
+            return None
+    if re.search(r"\b(?:survey|systematic review|literature review|position paper)\b", title):
+        return None
+
+    training_text = NO_TRAINING.sub("", text)
+    signals = {}
+    scores = {}
+    for topic, patterns in TOPICS.items():
+        if topic == "training":
+            if not re.search(MODEL_TRAINING, training_text) or re.search(FIXED_WEIGHTS, text):
+                continue
+        candidate = training_text if topic == "training" else text
+        matched = [tag for tag, pattern in patterns.items() if re.search(pattern, candidate)]
+        title_hits = sum(bool(re.search(pattern, title)) for pattern in patterns.values())
+        if matched == ["Benchmark"] and not title_hits:
+            # A downstream evaluation alone does not make a paper a benchmark contribution.
+            continue
+        if matched:
+            signals[topic] = matched
+            scores[topic] = len(matched) + 3 * title_hits
+    if not scores:
+        return None
+
+    topic = max(scores, key=scores.get)
+    tags = ["Auto"]
+    if "training" in scores:
+        tags.append(training_interface(training_text))
+    if topic == "benchmarks-and-data":
+        if re.search(r"\b(?:simulation|simulated|sim[- ]to[- ]real)\b", text):
+            tags.append("Sim mentioned")
+        if re.search(r"\b(?:real[- ]world|real[- ]robot|physical robot)\b", text):
+            tags.append("Real mentioned")
+    for other_topic in scores:
+        if other_topic != topic:
+            tags.append({
+                "training": "Training", "benchmarks-and-data": "Benchmark/Data",
+                "action-and-control": "Control", "efficiency": "Efficiency",
+            }[other_topic])
+    return topic, tags, signals[topic]
+
+
+MARKDOWN_ENTITIES = str.maketrans({"|": "&#124;", "[": "&#91;", "]": "&#93;", "`": "&#96;", "\\": "&#92;"})
+
+
+def table_row(paper, tags, signals):
+    if paper.from_rss:
+        tags = [*tags, "Announced"]
+    title = escape(paper.title, quote=False).translate(MARKDOWN_ENTITIES)
+    return (
+        f"| {paper.date} | [{title}](https://arxiv.org/abs/{paper.identifier}) "
+        f"| {' · '.join(tags)} | {', '.join(signals)} |"
+    )
+
+
+def update_archives(papers, dry_run):
+    files = {topic: ARCHIVE / f"{topic}.md" for topic in TOPICS}
+    originals = {topic: path.read_text(encoding="utf-8") for topic, path in files.items()}
+    known = set(ARXIV_ID.findall("\n".join(originals.values())))
+    additions = {topic: [] for topic in TOPICS}
+    for paper in papers.values():
+        if paper.identifier in known:
+            continue
+        result = classify(paper)
+        if result:
+            topic, tags, signals = result
+            additions[topic].append(table_row(paper, tags, signals))
+            print(f"{paper.identifier} → {topic} ({', '.join(tags)}): {paper.title}")
+
+    updates = {}
+    for topic, original in originals.items():
+        if original.count(START) != 1 or original.count(END) != 1 or original.index(START) > original.index(END):
+            raise ValueError(f"Missing or invalid generated-table markers in {files[topic]}")
+        if additions[topic]:
+            before, generated = original.split(START, 1)
+            existing, after = generated.split(END, 1)
+            existing_rows = [line for line in existing.splitlines() if re.match(r"^\| \d{4}-\d{2}-\d{2} \|", line)]
+            rows = "\n".join(sorted([*existing_rows, *additions[topic]], reverse=True))
+            updates[topic] = f"{before}{START}\n\n{TABLE_HEAD}\n{rows}\n\n{END}{after}"
+
+    if not dry_run:
+        for topic, content in updates.items():
+            files[topic].write_text(content, encoding="utf-8")
+    print(f"{sum(map(len, additions.values()))} new papers" + (" (dry run)" if dry_run else ""))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="print new matches without updating the archives")
+    args = parser.parse_args()
+    update_archives(collect_metadata(), args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

@@ -38,7 +38,7 @@ TOPICS = {
     },
     "benchmarks-and-data": {
         "Benchmark": r"\b(?:benchmark(?:s|ing)?|testbed|evaluation protocol)\b",
-        "Data curation": r"\b(?:data (?:curation|generation|pipeline|collection)|demonstration(?:s)? (?:generation|collection)|synthetic demonstrations|expert traces|rollout data|dataset generation)\b",
+        "Data curation": r"\b(?:data (?:curation|generation|pipeline|collection)|demonstration(?:s)? (?:generation|collection)|generat\w* (?:robot )?data|synthetic demonstrations|expert traces|rollout data|dataset generation)\b",
     },
     "action-and-control": {
         "EEF/action": r"\b(?:end[- ]effector|eef|cartesian pose|joint[- ]space|action chunks?|continuous trajector\w*)\b",
@@ -51,6 +51,7 @@ TOPICS = {
     },
 }
 RUA = r"\b(?:robot(?:ic)?[- ]use agents?|robot[- ]use benchmark|agentic robotics|robot[- ]use reinforcement learning)\b"
+COMPARISON = r"\b(?:outperform\w*|surpass\w*|compar(?:e[ds]?|ing) (?:to|with)|against|than|relative to|baselines?)\b"
 PHYSICAL = r"\b(?:robot\w*|manipulat\w*|end[- ]effector|bimanual|real[- ]world execution)\b"
 MODEL = r"\b(?:llms?|vlms?|mllms?|(?:large |vision[- ]|multimodal )+language models?|reasoning models?|coding agents?)\b"
 AGENT = r"\b(?:robot(?:ic)? agents?|embodied agents?|agentic (?:harness\w*|manipulation|robots?)|coding agents?|vlm agents?)\b"
@@ -190,7 +191,13 @@ def training_interface(text):
 def classify(paper):
     title = normalized(paper.title)
     text = f"{title}. {normalized(paper.abstract)}"
-    if not re.search(RUA, text):
+    # Mentions used only to introduce a comparison do not establish the proposed agent.
+    rua_focus = any(
+        not re.search(COMPARISON, sentence[:match.start()])
+        for sentence in re.split(r"[.!?]\s+", text)
+        if (match := re.search(RUA, sentence))
+    )
+    if not rua_focus:
         if not all(re.search(pattern, text) for pattern in (MODEL, AGENT, EXECUTION)):
             return None
         if not re.search(PHYSICAL, title) and not re.search(EXECUTION, title):

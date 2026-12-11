@@ -49,7 +49,7 @@ The 10 newest entries across all four tracks. Dates are first arXiv submissions,
 
 ## Daily updates
 
-The [GitHub Actions workflow](https://github.com/wangskyone/Daily-RUA/actions/workflows/daily-papers.yml) checks arXiv daily at **09:17 Asia/Shanghai**. It uses the latest robotics, AI, and computer vision announcements plus a seven-day arXiv search to catch recent papers. New records are deduplicated by version-independent arXiv ID and listed in one primary archive with cross-topic tags. The same workflow refreshes the latest-paper table from the archives.
+The maintainer receives a daily shortlist for the four tracks. Selected papers are added to their archives after review. Run `python3 scripts/collect_papers.py --refresh-readme` to rebuild the latest ten. [GitHub Actions](https://github.com/wangskyone/Daily-RUA/actions/workflows/daily-papers.yml) checks that the homepage matches the archives.
 
 Each archive includes an initial set of paper-level notes under **Reviewed papers**. To contribute a paper, open an issue or pull request with the paper link, its main contribution, and evidence for its training interface, setup, or timing metric where applicable.
 

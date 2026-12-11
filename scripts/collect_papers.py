@@ -20,7 +20,7 @@ README = ROOT / "README.md"
 LATEST_LIMIT = 10
 LATEST_START = "<!-- daily-rua:latest:start -->"
 LATEST_END = "<!-- daily-rua:latest:end -->"
-LATEST_HEADER = "| Date | Paper | Track | Tags | Contribution or matched signals |\n| --- | --- | --- | --- | --- |"
+LATEST_HEADER = "| Date | Paper | Tags | Contribution or matched signals |\n| --- | --- | --- | --- |"
 TRACK_LABELS = {
     "training": "Training",
     "benchmarks-and-data": "Benchmarks & data",
@@ -284,32 +284,33 @@ def render_latest(readme, archives):
     if readme.count(LATEST_START) != 1 or readme.count(LATEST_END) != 1 or readme.index(LATEST_START) > readme.index(LATEST_END):
         raise ValueError("Missing or invalid latest-paper markers in README.md")
 
-    entries = []
-    for topic, archive in archives.items():
-        for row in archive.splitlines():
-            if not PAPER_ROW.match(row):
-                continue
-            date, paper, tags, detail = row[2:-2].split(" | ", 3)
-            match = ARXIV_ID.search(paper)
-            identifier = tuple(map(int, match[1].split("."))) if match else ()
-            entries.append((date, identifier, paper, topic, tags, detail))
+    sections = []
+    for topic, label in TRACK_LABELS.items():
+        entries = []
+        for row in archives[topic].splitlines():
+            if PAPER_ROW.match(row):
+                date, paper, _, _ = row[2:-2].split(" | ", 3)
+                match = ARXIV_ID.search(paper)
+                identifier = tuple(map(int, match[1].split("."))) if match else ()
+                entries.append((date, identifier, paper, row))
 
-    rows = []
-    seen = set()
-    for date, identifier, paper, topic, tags, detail in sorted(entries, reverse=True):
-        key = identifier or paper
-        if key in seen:
-            continue
-        seen.add(key)
-        track = f"[{TRACK_LABELS[topic]}](papers/{topic}.md)"
-        rows.append(f"| {date} | {paper} | {track} | {tags} | {detail} |")
-        if len(rows) == LATEST_LIMIT:
-            break
+        rows = []
+        seen = set()
+        for _, identifier, paper, row in sorted(entries, reverse=True):
+            key = identifier or paper
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append(row)
+            if len(rows) == LATEST_LIMIT:
+                break
+        table = "\n".join([LATEST_HEADER, *rows]) if rows else "No papers yet."
+        sections.append(f"### {label}\n\n[Full archive](papers/{topic}.md)\n\n{table}")
 
     before, generated = readme.split(LATEST_START, 1)
     after = generated.split(LATEST_END, 1)[1]
-    table = "\n".join([LATEST_HEADER, *rows]) if rows else "No papers yet."
-    return f"{before}{LATEST_START}\n\n{table}\n\n{LATEST_END}{after}"
+    tables = "\n\n".join(sections)
+    return f"{before}{LATEST_START}\n\n{tables}\n\n{LATEST_END}{after}"
 
 
 def update_archives(papers, dry_run):

@@ -10,6 +10,7 @@ on:
     paths:
       - .github/workflows/daily-papers.yml
       - scripts/collect_papers.py
+      - 'papers/**'
 
 permissions:
   contents: write
@@ -39,11 +40,11 @@ jobs:
           for attempt in 1 2 3; do
             git pull --ff-only origin "$DEFAULT_BRANCH"
             python3 scripts/collect_papers.py
-            git add -- papers/
+            git add -- README.md papers/
             if git diff --cached --quiet; then
               exit 0
             fi
-            git commit -m 'Collect new RUA papers'
+            git commit -m 'Update Daily RUA papers'
             if git push origin "HEAD:$DEFAULT_BRANCH"; then
               exit 0
             fi

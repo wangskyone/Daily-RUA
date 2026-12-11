@@ -26,7 +26,7 @@ For direct model-generated trajectories and EEF poses, see **Unified-RUA** and *
 
 | Date | Paper | Tags | Matched signals |
 | --- | --- | --- | --- |
-| 2026-12-10 | [Agentic Progress Estimation for Robotic Tasks](https://arxiv.org/abs/2612.13848) | Auto · Announced | Skills/tools |
+| 2026-12-08 | [Agentic Progress Estimation for Robotic Tasks](https://arxiv.org/abs/2612.13848) | Auto | Skills/tools |
 | 2026-12-07 | [ToaSt: Touch as a State for Agentic Robot Manipulation](https://arxiv.org/abs/2612.10533) | Auto | Skills/tools |
 | 2026-12-04 | [SpecMotion: Toward Open-Ended Robot Motion Control](https://arxiv.org/abs/2612.06860) | Auto | Skills/tools |
 

@@ -14,7 +14,20 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-ARCHIVE = Path(__file__).resolve().parents[1] / "papers"
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "papers"
+README = ROOT / "README.md"
+LATEST_LIMIT = 10
+LATEST_START = "<!-- daily-rua:latest:start -->"
+LATEST_END = "<!-- daily-rua:latest:end -->"
+LATEST_HEADER = "| Date | Paper | Track | Tags | Contribution or matched signals |\n| --- | --- | --- | --- | --- |"
+TRACK_LABELS = {
+    "training": "Training",
+    "benchmarks-and-data": "Benchmarks & data",
+    "action-and-control": "Action & control",
+    "efficiency": "Efficiency",
+}
+PAPER_ROW = re.compile(r"^\| \d{4}-\d{2}-\d{2} \|")
 ARXIV_API = "https://export.arxiv.org/api/query"
 ARXIV_RSS = "https://rss.arxiv.org/rss/cs.RO+cs.AI+cs.CV"
 ATOM = "{http://www.w3.org/2005/Atom}"
@@ -29,7 +42,10 @@ QUERY = (
     '(cat:cs.RO OR cat:cs.AI OR cat:cs.CV) AND '
     '(abs:"robot-use agent" OR abs:"robot use agent" OR ti:"robot use" OR '
     'ti:"robot agent" OR ti:"robot control" OR ti:"embodied agent" OR '
-    'ti:"agentic robotics" OR ti:"robotic harness" OR ti:"robotic harnesses")'
+    'ti:"agentic robotics" OR ti:"robotic harness" OR ti:"robotic harnesses" OR '
+    '((ti:benchmark OR ti:benchmarking OR ti:testbed OR ti:exam) AND '
+    '(abs:"robot agents" OR abs:"robotic agents" OR abs:"coding agents" OR '
+    'abs:"VLM agents" OR abs:"agentic robot control" OR abs:"robot-use interface")))'
 )
 TOPICS = {
     "training": {
@@ -52,7 +68,10 @@ TOPICS = {
 }
 RUA = r"\b(?:robot(?:ic)?[- ]use agents?|robot[- ]use benchmark|agentic robotics|robot[- ]use reinforcement learning)\b"
 COMPARISON = r"\b(?:outperform\w*|surpass\w*|compar(?:e[ds]?|ing) (?:to|with)|against|than|relative to|baselines?)\b"
-PHYSICAL = r"\b(?:robot\w*|manipulat\w*|end[- ]effector|bimanual|real[- ]world execution)\b"
+PHYSICAL = r"\b(?:robot\w*|manipulat\w*|end[- ]effector|bimanual|real[- ]world execution|embodied (?:agents?|tasks?))\b"
+BENCHMARK_TITLE = r"\b(?:benchmark(?:s|ing)?|testbed|exam)\b"
+BENCHMARK_EXECUTION = r"\b(?:physical (?:execution|interaction)|manipulation tasks?|robot actions?)\b"
+MODEL_EXECUTION = r"\b(?:acting as policies|execution feedback|metric[- ]grounded execution|closed[- ]loop)\b"
 MODEL = r"\b(?:llms?|vlms?|mllms?|(?:large |vision[- ]|multimodal )+language models?|reasoning models?|coding agents?)\b"
 AGENT = r"\b(?:robot(?:ic)? agents?|embodied agents?|agentic (?:harness\w*|manipulation|robots?)|coding agents?|vlm agents?)\b"
 EXECUTION = r"\b(?:robot(?:ic)? (?:control|motion|execution|manipulation)|robot actions?|closed[- ]loop (?:control|execution)|skill execution|physical task execution|control robots?)\b"
@@ -198,9 +217,13 @@ def classify(paper):
         if (match := re.search(RUA, sentence))
     )
     if not rua_focus:
-        if not all(re.search(pattern, text) for pattern in (MODEL, AGENT, EXECUTION)):
-            return None
         if not re.search(PHYSICAL, title) and not re.search(EXECUTION, title):
+            return None
+        robot_agent = all(re.search(pattern, text) for pattern in (MODEL, AGENT, EXECUTION))
+        robot_benchmark = re.search(BENCHMARK_TITLE, title) and all(
+            re.search(pattern, text) for pattern in (MODEL, BENCHMARK_EXECUTION, MODEL_EXECUTION)
+        )
+        if not robot_agent and not robot_benchmark:
             return None
         if re.search(r"\b(?:video annotation|reconstruction)\b", title):
             return None
@@ -257,6 +280,38 @@ def table_row(paper, tags, signals):
     )
 
 
+def render_latest(readme, archives):
+    if readme.count(LATEST_START) != 1 or readme.count(LATEST_END) != 1 or readme.index(LATEST_START) > readme.index(LATEST_END):
+        raise ValueError("Missing or invalid latest-paper markers in README.md")
+
+    entries = []
+    for topic, archive in archives.items():
+        for row in archive.splitlines():
+            if not PAPER_ROW.match(row):
+                continue
+            date, paper, tags, detail = row[2:-2].split(" | ", 3)
+            match = ARXIV_ID.search(paper)
+            identifier = tuple(map(int, match[1].split("."))) if match else ()
+            entries.append((date, identifier, paper, topic, tags, detail))
+
+    rows = []
+    seen = set()
+    for date, identifier, paper, topic, tags, detail in sorted(entries, reverse=True):
+        key = identifier or paper
+        if key in seen:
+            continue
+        seen.add(key)
+        track = f"[{TRACK_LABELS[topic]}](papers/{topic}.md)"
+        rows.append(f"| {date} | {paper} | {track} | {tags} | {detail} |")
+        if len(rows) == LATEST_LIMIT:
+            break
+
+    before, generated = readme.split(LATEST_START, 1)
+    after = generated.split(LATEST_END, 1)[1]
+    table = "\n".join([LATEST_HEADER, *rows]) if rows else "No papers yet."
+    return f"{before}{LATEST_START}\n\n{table}\n\n{LATEST_END}{after}"
+
+
 def update_archives(papers, dry_run):
     files = {topic: ARCHIVE / f"{topic}.md" for topic in TOPICS}
     originals = {topic: path.read_text(encoding="utf-8") for topic, path in files.items()}
@@ -278,21 +333,27 @@ def update_archives(papers, dry_run):
         if additions[topic]:
             before, generated = original.split(START, 1)
             existing, after = generated.split(END, 1)
-            existing_rows = [line for line in existing.splitlines() if re.match(r"^\| \d{4}-\d{2}-\d{2} \|", line)]
+            existing_rows = [line for line in existing.splitlines() if PAPER_ROW.match(line)]
             rows = "\n".join(sorted([*existing_rows, *additions[topic]], reverse=True))
             updates[topic] = f"{before}{START}\n\n{TABLE_HEAD}\n{rows}\n\n{END}{after}"
 
+    readme = README.read_text(encoding="utf-8")
+    latest = render_latest(readme, originals | updates)
     if not dry_run:
         for topic, content in updates.items():
             files[topic].write_text(content, encoding="utf-8")
+        if latest != readme:
+            README.write_text(latest, encoding="utf-8")
     print(f"{sum(map(len, additions.values()))} new papers" + (" (dry run)" if dry_run else ""))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="print new matches without updating the archives")
+    parser.add_argument("--refresh-readme", action="store_true", help="regenerate the latest table from local archives")
     args = parser.parse_args()
-    update_archives(collect_metadata(), args.dry_run)
+    papers = {} if args.refresh_readme else collect_metadata()
+    update_archives(papers, args.dry_run)
 
 
 if __name__ == "__main__":

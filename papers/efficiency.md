@@ -20,6 +20,8 @@ See **Fast-RUA** for sub-second tool calls and **Unified-RUA** for single-pass t
 
 <!-- daily-rua:auto:start -->
 
-No automatic matches yet.
+| Date | Paper | Tags | Matched signals |
+| --- | --- | --- | --- |
+| 2026-12-04 | [Cléo: From Robot-Use To Robot-Dev Agents](https://arxiv.org/abs/2612.07934) | Auto | Efficient execution |
 
 <!-- daily-rua:auto:end -->

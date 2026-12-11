@@ -25,6 +25,8 @@ For a shared tool-based interface for real and simulated demonstration collectio
 
 <!-- daily-rua:auto:start -->
 
-No automatic matches yet.
+| Date | Paper | Tags | Matched signals |
+| --- | --- | --- | --- |
+| 2026-12-10 | [RoboExam: A Shared-Task Benchmark for Robotic Components and Systems](https://arxiv.org/abs/2612.15228) | Auto · Sim mentioned · Real mentioned · Control · Announced | Benchmark |
 
 <!-- daily-rua:auto:end -->

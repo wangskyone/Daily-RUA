@@ -4,6 +4,8 @@
 
 ## Reviewed papers
 
+These papers measure robot-use agent costs across reasoning, tool calls, scheduling and physical execution. [Policy-level comparisons](#related-references) are listed separately.
+
 | Date | Paper | Tags | Contribution |
 | --- | --- | --- | --- |
 | 2026-12-09 | [RoboLive: Real-Time Robot Manipulation with Vision Language Models through Latent Grounding](https://arxiv.org/abs/2612.15093) | Latent grounding · Multi-rate control · Sim-to-real | Reads motion targets from VLM latents using a trained probe and decouples planning from a 20 Hz controller. Reports sixfold faster successful completion than its strongest RUA baseline on unpaused LIBERO-PRO. |
@@ -23,3 +25,12 @@ See **Fast-RUA** for sub-second tool calls and **Unified-RUA** for single-pass t
 No automatic matches yet.
 
 <!-- daily-rua:auto:end -->
+
+## Related references
+
+These studies provide comparison points for learned robot policies. The main table tracks the cost and latency of robot-use agents.
+
+| Date | Paper | Tags | Contribution |
+| --- | --- | --- | --- |
+| 2026-12-09 | [Steer-S1: Scaling World-Action Models via Steerability Pretraining](https://arxiv.org/abs/2612.15277) | WAM reference · RoboDojo · Episode time | A world-action model executes VLM guidance. Compared with direct VLM control on RoboDojo, it uses over 96% fewer VLM tokens and reports up to a 22× episode speedup. |
+| 2026-10-22 | [LAGEN: Are Vision-Language Agents Latency Aware?](https://arxiv.org/abs/2612.08038) | VLA reference · Delay replay · Real-time simulation | Profiles and replays inference delays during policy training. Across 12 environments on an RTX 3090, the median real-time return was 6.6% of the zero-latency return. |

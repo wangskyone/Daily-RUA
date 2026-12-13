@@ -23,7 +23,7 @@ LATEST_END = "<!-- daily-rua:latest:end -->"
 LATEST_HEADER = "| Date | Paper | Tags | Contribution or matched signals |\n| --- | --- | --- | --- |"
 TRACK_LABELS = {
     "training": "Training",
-    "benchmarks-and-data": "Benchmarks & data",
+    "benchmarks-and-data": "Benchmarks",
     "action-and-control": "Action & control",
     "efficiency": "Efficiency",
 }
@@ -287,7 +287,8 @@ def render_latest(readme, archives):
     sections = []
     for topic, label in TRACK_LABELS.items():
         entries = []
-        for row in archives[topic].splitlines():
+        primary, _, _ = archives[topic].partition("\n## Related references\n")
+        for row in primary.splitlines():
             if PAPER_ROW.match(row):
                 date, paper, _, _ = row[2:-2].split(" | ", 3)
                 match = ARXIV_ID.search(paper)

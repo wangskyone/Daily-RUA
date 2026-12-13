@@ -4,10 +4,17 @@
 
 ## Reviewed papers
 
+These papers describe how a language agent generates motions, writes control programs or invokes robot primitives using execution feedback.
+
 | Date | Paper | Tags | Contribution |
 | --- | --- | --- | --- |
+| 2026-12-10 | [From My Robot to Yours: Turning Local Experience into Transferable Robot Skills](https://arxiv.org/abs/2612.17072) | OpenSauce · Skills · Platform-specific MCP tools | A coding agent distills reusable task skills. Another agent adapts them through the target robot’s MCP interface across eight simulation platforms and two real embodiments. [Project](https://robot-opensauce.github.io/) |
 | 2026-12-09 | [MobileRUA: An Agent Framework for Household Mobile Manipulation](https://arxiv.org/abs/2612.14377) | Mobile manipulation · Goal and motion primitives · Sim | Combines a cross-room map and reachability cues with two layers of primitives for bimanual household tasks. The paper evaluates the agent on BEHAVIOR-1K and RobotAgentBench. |
+| 2026-12-09 | [Dataset as Policy: Generalizing Dexterity through Agentic Composition](https://arxiv.org/abs/2612.14378) | Contact primitives · Code generation · Real hands | A coding agent composes a graph of contact segments from 300 hours of teleoperation, fits motions using stereo vision and touch, and programs missing transitions. [Project](https://jingliangli.com/DaP/) |
 | 2026-12-08 | [Robota-RSI: Toward Unified Harness Pre-Training, Consolidation, and Post-Training for Robot-Use Agents](https://arxiv.org/abs/2612.13193) | Harness optimization · Fixed model weights · Sim-to-real | Uses execution feedback to rewrite instructions and tools, then consolidates successful tool sequences into reusable skills. Its pre- and post-training stages update the harness around the model. |
+| 2026-12-08 | [Kinex: One Self-Improving Agent for Every Robot](https://arxiv.org/abs/2612.12448) | ROS 2 · Python · Code as policy or skill | A persistent runtime coordinates device primitives. The agent can compile a task into a standalone program or retain reusable skills that it invokes during future episodes. |
+| 2026-12-07 | [R²SI: Recursive Robot Self-Improvement for Generalizable Embodied Agents](https://arxiv.org/abs/2612.11024) | Python tools · Execution feedback · Skill revision | A second agent reviews episodes, edits shared tools and recovery instructions, and validates revisions on development tasks. The acting agent computes tool arguments from current observations. |
+| 2026-12-04 | [Genie Master-Harness: An Embodied Continual Harness for Persistent Multi-Robot Work](https://arxiv.org/abs/2612.06958) | RoboDojo · Executable task programs · EEP | In the RoboDojo experiments, a coding agent combines perception, manipulation, progress checks and recovery in task programs. It revises failed decisions and replays candidate programs under matched conditions. [RoboDojo protocol](https://arxiv.org/html/2612.06958) |
 | 2026-11-30 | [Harness²: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation](https://arxiv.org/abs/2611.41846) | Learned skill primitives · Localizers · Sim-to-real | A coding agent trains stage-specific visuomotor skills and visual localizers in simulation. The VLM deploys these components for fine alignment and contact-rich execution. |
 | 2026-11-24 | [PyRUA-Dex: Learning Programmatic Policies for Dexterous Bimanual Manipulation with Coding Agents](https://arxiv.org/abs/2611.33144) | Code as policy · Skill library · Sim + real | Parallel agents search for task skills. A distillation stage composes candidate skills into an executable program, which is refined under randomized layouts and tested on two real bimanual platforms. |
 | 2026-11-11 | [JustRUA: A Controlled Study of GPT-6 Robot-Use Agents](https://arxiv.org/abs/2611.16009) | Fixed harness · EEF commands · Sim | Isolates effects of episode history, early motion termination, experience reuse, and geometry on the same RoboDojo setup. |
@@ -26,8 +33,15 @@ For direct model-generated trajectories and EEF poses, see **Unified-RUA** and *
 
 | Date | Paper | Tags | Matched signals |
 | --- | --- | --- | --- |
-| 2026-12-08 | [Agentic Progress Estimation for Robotic Tasks](https://arxiv.org/abs/2612.13848) | Auto | Skills/tools |
 | 2026-12-07 | [ToaSt: Touch as a State for Agentic Robot Manipulation](https://arxiv.org/abs/2612.10533) | Auto | Skills/tools |
 | 2026-12-04 | [SpecMotion: Toward Open-Ended Robot Motion Control](https://arxiv.org/abs/2612.06860) | Auto | Skills/tools |
 
 <!-- daily-rua:auto:end -->
+
+## Related references
+
+Execution monitoring can inform an agent's next action. This section covers diagnostic methods that do not themselves generate robot commands.
+
+| Date | Paper | Tags | Contribution |
+| --- | --- | --- | --- |
+| 2026-12-08 | [Agentic Progress Estimation for Robotic Tasks](https://arxiv.org/abs/2612.13848) | Progress estimation · Failure diagnosis | APE tracks gripper motion, object state and contact to identify when a failure occurred, what went wrong and where execution can resume. |

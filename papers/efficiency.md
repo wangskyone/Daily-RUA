@@ -6,6 +6,8 @@
 
 These papers measure robot-use agent costs across reasoning, tool calls, scheduling and physical execution. [Policy-level comparisons](#related-references) are listed separately.
 
+**WBC focus** · We prioritize studies of how agents schedule decisions, replan and send commands during whole-body motion. We distinguish the agent’s decision rate from the controller’s tracking rate.
+
 | Date | Paper | Tags | Contribution |
 | --- | --- | --- | --- |
 | 2026-12-09 | [RoboLive: Real-Time Robot Manipulation with Vision Language Models through Latent Grounding](https://arxiv.org/abs/2612.15093) | Latent grounding · Multi-rate control · Sim-to-real | Reads motion targets from VLM latents using a trained probe and decouples planning from a 20 Hz controller. Reports sixfold faster successful completion than its strongest RUA baseline on unpaused LIBERO-PRO. |

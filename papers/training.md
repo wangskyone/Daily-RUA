@@ -4,6 +4,8 @@
 
 ## Reviewed papers
 
+**WBC focus** · We prioritize training language agents to generate coordinated whole-body targets or invoke a whole-body controller. The interface label describes what the agent outputs. The WBC tag describes what the robot coordinates.
+
 | Date | Paper | Tags | Contribution |
 | --- | --- | --- | --- |
 | 2026-12-10 | [Unified-RUA: Unifying Multimodal Reasoning and Continuous Trajectory Generation in a Robot-Use Agent](https://arxiv.org/abs/2612.16356) | Hybrid · Offline SFT · Control · Efficiency | A 4B model interleaves text/tool use with direct trajectory chunks produced in a single forward pass through the language head. Its first output token gates immediate action versus deliberation. |

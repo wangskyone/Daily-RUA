@@ -6,6 +6,8 @@
 
 Each entry introduces a benchmark, builds evaluation environments or generates verifiable tasks for robot agents. [Data pipelines](#related-references) are listed separately.
 
+**WBC focus** · We prioritize tasks that require coordinated movement, such as manipulating objects while walking. Look for how the benchmark verifies balance, contact and task completion.
+
 Dates are first arXiv submissions or the public release date for the RoboWild technical report.
 
 | Date | Paper | Tags | Contribution |

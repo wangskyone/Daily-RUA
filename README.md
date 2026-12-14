@@ -26,18 +26,20 @@
 
 ## Paper index
 
+All four tracks prioritize **whole-body control (WBC)**. The `WBC` label marks papers that train, evaluate, control or improve the efficiency of agents coordinating multiple parts of the robot.
+
 <table>
   <tr>
     <td width="50%" valign="top">
       <a href="#training"><img src="assets/icons/training.svg" width="44" height="44" alt="Latest training papers"></a>
       <h3>01 · Robot LLM Training</h3>
-      <p>Tool calls, native EEF actions and hybrid interfaces.</p>
+      <p>Training agents to call controllers or generate EEF and whole-body actions.</p>
       <a href="#training"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/training.md">Full archive</a>
     </td>
     <td width="50%" valign="top">
       <a href="#benchmarks"><img src="assets/icons/benchmarks.svg" width="44" height="44" alt="Latest benchmarks papers"></a>
       <h3>02 · Benchmarks</h3>
-      <p>New evaluation suites and verifiable task generation.</p>
+      <p>New tasks and scoring protocols for robot use, including manipulation while walking.</p>
       <a href="#benchmarks"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/benchmarks-and-data.md">Full archive</a>
     </td>
   </tr>
@@ -51,7 +53,7 @@
     <td width="50%" valign="top">
       <a href="#efficiency"><img src="assets/icons/efficiency.svg" width="44" height="44" alt="Latest efficiency papers"></a>
       <h3>04 · Efficiency &amp; Latency</h3>
-      <p>Reasoning time, tool calls and end-to-end execution.</p>
+      <p>Agent latency, controller scheduling and end-to-end task time.</p>
       <a href="#efficiency"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/efficiency.md">Full archive</a>
     </td>
   </tr>

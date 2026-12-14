@@ -60,7 +60,6 @@ TOPICS = {
         "Data curation": r"\b(?:data (?:curation|generation|pipeline|collection)|demonstration(?:s)? (?:generation|collection)|generat\w* (?:robot )?data|synthetic demonstrations|expert traces|rollout data|dataset generation)\b",
     },
     "action-and-control": {
-        "Whole-body control candidate": WHOLE_BODY,
         "EEF/action": r"\b(?:end[- ]effector|eef|cartesian pose|joint[- ]space|action chunks?|continuous trajector\w*)\b",
         "IK/FK or planning": r"\b(?:inverse kinematics|forward kinematics|ik solver|fk solver|motion planning|trajectory optimization)\b",
         "Skills/tools": r"\b(?:skills?|primitives?|tool calls?|tool[- ]use|code[- ]as[- ]policy|programmatic polic\w*|harness\w*)\b",
@@ -255,7 +254,11 @@ def classify(paper):
         if matched:
             signals[topic] = matched
             scores[topic] = len(matched) + 3 * title_hits
+    # WBC can apply to any track. Leave the confirmed WBC label to reviewers.
+    whole_body = re.search(WHOLE_BODY, text)
     if not scores:
+        if whole_body:
+            return "action-and-control", ["Auto"], ["Whole-body control candidate"]
         return None
 
     topic = max(scores, key=scores.get)
@@ -273,6 +276,8 @@ def classify(paper):
                 "training": "Training", "benchmarks-and-data": "Benchmark/Data",
                 "action-and-control": "Control", "efficiency": "Efficiency",
             }[other_topic])
+    if whole_body:
+        signals[topic].append("Whole-body control candidate")
     return topic, tags, signals[topic]
 
 
@@ -302,13 +307,13 @@ def latest_row(topic, date, paper, tags, notes):
     links.extend(re.findall(r"\[(?:Project|Code|Demo|Dataset|Interface)\]\(https?://[^)]+\)", notes, re.I))
 
     labels = tags.split(" · ")
-    if topic == "action-and-control" and "WBC" in labels and "Auto" not in labels:
+    if "WBC" in labels and "Auto" not in labels:
         paper += " `WBC`"
     if "Auto" in labels:
         paper += " `Auto`"
     cells = [date, paper]
     if topic == "training":
-        interface = next((tag for tag in labels if tag not in {"Auto", "Announced"}), "Training unclear")
+        interface = next((tag for tag in labels if tag not in {"Auto", "Announced", "WBC"}), "Training unclear")
         cells.append(interface)
     cells.append(" · ".join(links) or "—")
     return "| " + " | ".join(cells) + " |"

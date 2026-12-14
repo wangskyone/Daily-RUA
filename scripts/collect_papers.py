@@ -23,7 +23,7 @@ LATEST_END = "<!-- daily-rua:latest:end -->"
 TRACK_LABELS = {
     "training": ("training", "Robot LLM Training"),
     "benchmarks-and-data": ("benchmarks", "Benchmarks"),
-    "action-and-control": ("control", "Action & Control"),
+    "action-and-control": ("control", "Whole-Body Control & Action Generation"),
     "efficiency": ("efficiency", "Efficiency & Latency"),
 }
 PAPER_ROW = re.compile(r"^\| \d{4}-\d{2}-\d{2} \|")
@@ -42,10 +42,14 @@ QUERY = (
     '(abs:"robot-use agent" OR abs:"robot use agent" OR ti:"robot use" OR '
     'ti:"robot agent" OR ti:"robot control" OR ti:"embodied agent" OR '
     'ti:"agentic robotics" OR ti:"robotic harness" OR ti:"robotic harnesses" OR '
+    '((abs:"whole-body control" OR abs:"whole-body motion" OR abs:"whole-body IK" OR '
+    'abs:"WBC" OR abs:"loco-manipulation" OR abs:"locomanipulation") AND '
+    '(abs:"coding agent" OR abs:"language agent" OR abs:"LLM" OR abs:"VLM")) OR '
     '((ti:benchmark OR ti:benchmarking OR ti:testbed OR ti:exam) AND '
     '(abs:"robot agents" OR abs:"robotic agents" OR abs:"coding agents" OR '
     'abs:"VLM agents" OR abs:"agentic robot control" OR abs:"robot-use interface")))'
 )
+WHOLE_BODY = r"\b(?:whole[- ]body (?:control\w*|motion|ik|inverse kinematics|manipulation)|wbc|loco[- ]?manipulation)\b"
 TOPICS = {
     "training": {
         "Post-training": r"\b(?:post[- ]train\w*|fine[- ]tun\w*|sft)\b",
@@ -56,6 +60,7 @@ TOPICS = {
         "Data curation": r"\b(?:data (?:curation|generation|pipeline|collection)|demonstration(?:s)? (?:generation|collection)|generat\w* (?:robot )?data|synthetic demonstrations|expert traces|rollout data|dataset generation)\b",
     },
     "action-and-control": {
+        "Whole-body control candidate": WHOLE_BODY,
         "EEF/action": r"\b(?:end[- ]effector|eef|cartesian pose|joint[- ]space|action chunks?|continuous trajector\w*)\b",
         "IK/FK or planning": r"\b(?:inverse kinematics|forward kinematics|ik solver|fk solver|motion planning|trajectory optimization)\b",
         "Skills/tools": r"\b(?:skills?|primitives?|tool calls?|tool[- ]use|code[- ]as[- ]policy|programmatic polic\w*|harness\w*)\b",
@@ -216,13 +221,18 @@ def classify(paper):
         if (match := re.search(RUA, sentence))
     )
     if not rua_focus:
-        if not re.search(PHYSICAL, title) and not re.search(EXECUTION, title):
+        body_agent = (
+            re.search(WHOLE_BODY, text)
+            and re.search(MODEL, text)
+            and (re.search(AGENT, text) or re.search(r"\b(?:llm|language) agents?\b", text))
+        )
+        if not body_agent and not re.search(PHYSICAL, title) and not re.search(EXECUTION, title):
             return None
         robot_agent = all(re.search(pattern, text) for pattern in (MODEL, AGENT, EXECUTION))
         robot_benchmark = re.search(BENCHMARK_TITLE, title) and all(
             re.search(pattern, text) for pattern in (MODEL, BENCHMARK_EXECUTION, MODEL_EXECUTION)
         )
-        if not robot_agent and not robot_benchmark:
+        if not body_agent and not robot_agent and not robot_benchmark:
             return None
         if re.search(r"\b(?:video annotation|reconstruction)\b", title):
             return None
@@ -292,6 +302,8 @@ def latest_row(topic, date, paper, tags, notes):
     links.extend(re.findall(r"\[(?:Project|Code|Demo|Dataset|Interface)\]\(https?://[^)]+\)", notes, re.I))
 
     labels = tags.split(" · ")
+    if topic == "action-and-control" and "WBC" in labels and "Auto" not in labels:
+        paper += " `WBC`"
     if "Auto" in labels:
         paper += " `Auto`"
     cells = [date, paper]

@@ -44,8 +44,8 @@
   <tr>
     <td width="50%" valign="top">
       <a href="#control"><img src="assets/icons/control.svg" width="44" height="44" alt="Latest control papers"></a>
-      <h3>03 · Action &amp; Control</h3>
-      <p>Agent-generated motions, control programs and skills.</p>
+      <h3>03 · Whole-Body Control &amp; Action Generation</h3>
+      <p>Agents coordinating legs or a mobile base with the torso and arms.</p>
       <a href="#control"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/action-and-control.md">Full archive</a>
     </td>
     <td width="50%" valign="top">
@@ -103,7 +103,7 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 
 <a id="control"></a>
 
-### 03 · Action & Control
+### 03 · Whole-Body Control & Action Generation
 
 | Date | Paper | Links |
 | :--- | :--- | :--- |

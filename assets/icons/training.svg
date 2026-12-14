@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img">
+<title>Model training</title>
+<rect x="5" y="6" width="57" height="57" rx="16" fill="#DFE2EA"/>
+<g stroke="#253449" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<rect x="2" y="2" width="57" height="57" rx="16" fill="#CEBFF7"/>
+<rect x="16" y="16" width="29" height="29" rx="7" fill="#fff"/>
+<path d="M23 10v6m8-6v6m8-6v6M23 45v6m8-6v6m8-6v6M10 23h6m-6 8h6m-6 8h6m29-16h6m-6 8h6m-6 8h6"/>
+<path d="M24 36l7-12 7 12z" fill="#ac92ed"/><g fill="#9474D9"><circle cx="31" cy="24" r="3"/><circle cx="24" cy="36" r="3"/><circle cx="38" cy="36" r="3"/></g>
+</g>
+</svg>

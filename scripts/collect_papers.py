@@ -20,12 +20,11 @@ README = ROOT / "README.md"
 LATEST_LIMIT = 10
 LATEST_START = "<!-- daily-rua:latest:start -->"
 LATEST_END = "<!-- daily-rua:latest:end -->"
-LATEST_HEADER = "| Date | Paper | Tags | Contribution or matched signals |\n| --- | --- | --- | --- |"
 TRACK_LABELS = {
-    "training": "Training",
-    "benchmarks-and-data": "Benchmarks",
-    "action-and-control": "Action & control",
-    "efficiency": "Efficiency",
+    "training": ("training", "Robot LLM Training"),
+    "benchmarks-and-data": ("benchmarks", "Benchmarks"),
+    "action-and-control": ("control", "Action & Control"),
+    "efficiency": ("efficiency", "Efficiency & Latency"),
 }
 PAPER_ROW = re.compile(r"^\| \d{4}-\d{2}-\d{2} \|")
 ARXIV_API = "https://export.arxiv.org/api/query"
@@ -280,33 +279,67 @@ def table_row(paper, tags, signals):
     )
 
 
+def latest_row(topic, date, paper, tags, notes):
+    """Keep the title and resource links on the homepage, leaving prose in the archive."""
+    match = re.fullmatch(r"\[(.+)\]\((https?://.+)\)", paper)
+    links = []
+    if match:
+        title, url = match.groups()
+        name, separator, subtitle = title.partition(": ")
+        paper = f"**{name}**{separator}{subtitle}"
+        source = "arXiv" if ARXIV_ID.search(url) else "Report"
+        links.append(f"[{source}]({url})")
+    links.extend(re.findall(r"\[(?:Project|Code|Demo|Dataset|Interface)\]\(https?://[^)]+\)", notes, re.I))
+
+    labels = tags.split(" · ")
+    if "Auto" in labels:
+        paper += " `Auto`"
+    cells = [date, paper]
+    if topic == "training":
+        interface = next((tag for tag in labels if tag not in {"Auto", "Announced"}), "Training unclear")
+        cells.append(interface)
+    cells.append(" · ".join(links) or "—")
+    return "| " + " | ".join(cells) + " |"
+
+
 def render_latest(readme, archives):
     if readme.count(LATEST_START) != 1 or readme.count(LATEST_END) != 1 or readme.index(LATEST_START) > readme.index(LATEST_END):
         raise ValueError("Missing or invalid latest-paper markers in README.md")
 
     sections = []
-    for topic, label in TRACK_LABELS.items():
+    for number, (topic, (anchor, label)) in enumerate(TRACK_LABELS.items(), 1):
         entries = []
         primary, _, _ = archives[topic].partition("\n## Related references\n")
         for row in primary.splitlines():
             if PAPER_ROW.match(row):
-                date, paper, _, _ = row[2:-2].split(" | ", 3)
+                date, paper, tags, notes = row[2:-2].split(" | ", 3)
                 match = ARXIV_ID.search(paper)
                 identifier = tuple(map(int, match[1].split("."))) if match else ()
-                entries.append((date, identifier, paper, row))
+                entries.append((date, identifier, paper, tags, notes))
 
         rows = []
         seen = set()
-        for _, identifier, paper, row in sorted(entries, reverse=True):
+        for date, identifier, paper, tags, notes in sorted(entries, reverse=True):
             key = identifier or paper
             if key in seen:
                 continue
             seen.add(key)
-            rows.append(row)
+            rows.append(latest_row(topic, date, paper, tags, notes))
             if len(rows) == LATEST_LIMIT:
                 break
-        table = "\n".join([LATEST_HEADER, *rows]) if rows else "No papers yet."
-        sections.append(f"### {label}\n\n[Full archive](papers/{topic}.md)\n\n{table}")
+        columns = ["Date", "Paper"]
+        if topic == "training":
+            columns.append("Interface")
+        columns.append("Links")
+        header = "| " + " | ".join(columns) + " |"
+        divider = "| " + " | ".join([":---"] * len(columns)) + " |"
+        table = "\n".join([header, divider, *rows]) if rows else "No papers yet."
+        sections.append(
+            f'<a id="{anchor}"></a>\n\n'
+            f"### {number:02} · {label}\n\n"
+            f"{table}\n\n"
+            f"[Full archive →](papers/{topic}.md) &nbsp; · &nbsp; [Back to top ↑](#top)"
+        )
 
     before, generated = readme.split(LATEST_START, 1)
     after = generated.split(LATEST_END, 1)[1]

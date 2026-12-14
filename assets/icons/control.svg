@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img">
+<title>Action generation</title>
+<rect x="5" y="6" width="57" height="57" rx="16" fill="#DFE2EA"/>
+<g stroke="#253449" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<rect x="2" y="2" width="57" height="57" rx="16" fill="#B1D8FF"/>
+<path d="M23 23l-7 19h11l5-15 12 3 2-8-19-6z" fill="#fff"/>
+<circle cx="26" cy="21" r="6" fill="#72B2EF"/><circle cx="44" cy="26" r="5" fill="#72B2EF"/>
+<path d="M44 31v4m-5 9-3-6 8-3 8 3-3 6"/><path d="M11 49v-4q0-5 5-5h10q5 0 5 5v4z" fill="#fff"/>
+</g>
+</svg>

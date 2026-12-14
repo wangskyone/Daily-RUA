@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="222" viewBox="0 0 960 222" role="img" aria-labelledby="title">
+  <title id="title">A robot arm turns a program into a pick-and-place action and checks its path.</title>
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.4" fill="#C9D9ED"/>
+    </pattern>
+    <path id="spark" d="M0-12Q1-1 11 0Q1 1 0 12Q-1 1-11 0Q-1-1 0-12Z"/>
+  </defs>
+  <rect width="960" height="222" fill="#EFF6FF" rx="24"/>
+  <rect width="960" height="222" fill="url(#dots)" rx="24"/>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke="#253449" stroke-width="3.5" fill="none">
+    <path d="M206 117H756" stroke="#ABC3E0" stroke-dasharray="5 10"/>
+    <path d="M281 110l8 7-8 7m399-14 8 7-8 7" stroke="#769AC2"/>
+    <!-- Interactive code window -->
+    <g transform="translate(77 45) rotate(-5 85 65)">
+      <rect x="6" y="8" width="164" height="124" rx="15" fill="#D0C6F4" stroke="none"/>
+      <rect width="164" height="124" rx="15" fill="#fff"/>
+      <path d="M0 28V15A15 15 0 0 1 15 0H149A15 15 0 0 1 164 15V28Z" fill="#CEBFF7"/>
+      <path d="M16 14h1m12 0h1m12 0h1" stroke-width="6"/>
+      <path d="M31 49l-10 9 10 9m24-18 10 9-10 9M47 46l-8 24" stroke-width="4"/>
+      <path d="M82 52h45M82 65h24M23 86h30m11 0h57m-83 17h40" stroke="#9677DA" stroke-width="6"/>
+      <path d="M115 65h23m-49 38h16" stroke="#5EBEB0" stroke-width="6"/>
+      <path d="M129 89l7 42 9-12 12 13 8-8-13-13 14-5z" fill="#FFCB67"/>
+    </g>
+    <!-- Work surface and robot base -->
+    <ellipse cx="480" cy="190" rx="175" ry="10" fill="#D7E6F8" stroke="none"/>
+    <path d="M316 185h323m-341 0h6m345 0h9"/>
+    <path d="M352 166l14-47 39 6 10 41z" fill="#94BDF0"/>
+    <rect x="332" y="160" width="104" height="25" rx="10" fill="#fff"/>
+    <path d="M345 174h29" stroke="#38B798" stroke-width="6"/>
+    <path d="M409 173h1m9 0h1" stroke-width="5"/>
+    <!-- Upper arm, cable and wrist -->
+    <path d="M357 120Q345 52 414 49M433 49Q512 1 569 68" stroke-width="9"/>
+    <path d="M357 120Q345 52 414 49M433 49Q512 1 569 68" stroke="#8DA9D8" stroke-width="3"/>
+    <path d="M359 111l56-77 45 35-54 73z" fill="#fff"/>
+    <path d="M394 128l44-60 16 4-49 65z" fill="#CFE4FD" stroke="none"/>
+    <path d="M412 43Q419 18 450 24l119 27q19 4 16 25l-4 14-156-7z" fill="#fff"/>
+    <path d="M454 68l115 5v12l-121-5z" fill="#CFE4FD" stroke="none"/>
+    <path d="M483 47l28 6m10 2 6 1" stroke="#699FE3" stroke-width="6"/>
+    <circle cx="382" cy="126" r="33" fill="#fff"/>
+    <circle cx="382" cy="126" r="21" fill="#93C4FA"/>
+    <circle cx="382" cy="126" r="7" fill="#fff"/>
+    <circle cx="435" cy="56" r="34" fill="#93C4FA"/>
+    <circle cx="435" cy="56" r="19" fill="#fff"/>
+    <path d="M429 56h12" stroke-width="6"/>
+    <!-- Vision module and parallel gripper -->
+    <rect x="552" y="98" width="33" height="18" rx="4" fill="#8AAEDF"/>
+    <path d="M542 124v23h9m44-23v23h-9" stroke-width="11"/>
+    <path d="M542 124v23h9m44-23v23h-9" stroke="#98BBDF" stroke-width="4"/>
+    <rect x="531" y="111" width="75" height="16" rx="6" fill="#fff"/>
+    <rect x="524" y="48" width="89" height="58" rx="22" fill="#fff"/>
+    <rect x="535" y="59" width="67" height="36" rx="15" fill="#253449"/>
+    <path d="M552 72v7m33-7v7" stroke="#96F7DD" stroke-width="6"/>
+    <path d="M563 80q5 6 11 0" stroke="#96F7DD" stroke-width="3"/>
+    <rect x="551" y="134" width="35" height="33" rx="6" fill="#FFC466"/>
+    <path d="M560 143h9" stroke="#FFF0BA" stroke-width="5"/>
+    <path d="M519 138l-11-4m12 15-12 3m109-14 11-4m-11 15 12 3" stroke="#E89540"/>
+    <ellipse cx="568" cy="180" rx="35" ry="4" fill="#A8BED8" stroke="none"/>
+    <!-- Waypoints and execution check -->
+    <g transform="translate(717 45) rotate(5 82 62)">
+      <rect x="6" y="8" width="164" height="124" rx="16" fill="#ACD9DA" stroke="none"/>
+      <rect width="164" height="124" rx="16" fill="#fff"/>
+      <path d="M34 15v94m32-94v94m32-94v94m32-94v94M17 30h130M17 62h130M17 94h130" stroke="#DEEDF4" stroke-width="2"/>
+      <path d="M30 93C28 5 92 138 129 31" stroke="#507EBC" stroke-dasharray="6 7" stroke-width="4"/>
+      <circle cx="30" cy="93" r="8" fill="#ACCEFF"/>
+      <circle cx="78" cy="78" r="7" fill="#D0BFF7"/>
+      <circle cx="129" cy="31" r="12" fill="#FFCE70"/>
+      <circle cx="144" cy="111" r="23" fill="#8CE0BF"/>
+      <path d="M133 111l8 8 15-17" stroke-width="5"/>
+    </g>
+    <g fill="#FFCF6A" stroke-width="2.3">
+      <use href="#spark" x="280" y="55"/><use href="#spark" x="656" y="72"/>
+      <use href="#spark" x="473" y="151"/><use href="#spark" x="910" y="104"/>
+    </g>
+    <path d="M50 94h12m-6-6v12m233 51h12m-6-6v12m391 2h12m-6-6v12M614 26h12m-6-6v12" stroke="#83ABD6"/>
+  </g>
+</svg>

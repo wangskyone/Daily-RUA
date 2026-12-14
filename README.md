@@ -72,12 +72,13 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 | 2026-12-10 | **PyRUA-Coder 1.0**: Towards a Real-Time Open-World Robot-Use Agent | Harness-based | [arXiv](https://arxiv.org/abs/2612.17172) · [Project](https://dagroup-pku.github.io/PyRUA-Lean/coder/) |
 | 2026-12-10 | **Unified-RUA**: Unifying Multimodal Reasoning and Continuous Trajectory Generation in a Robot-Use Agent | Hybrid | [arXiv](https://arxiv.org/abs/2612.16356) |
 | 2026-12-03 | **Fast-RUA**: Post-Training a Real-Time Robot-Use Agent | Harness-based | [arXiv](https://arxiv.org/abs/2612.06021) · [Code](https://github.com/roboterax/Fast-RUA) |
+| 2026-12-03 | **From Visual Questions to Execution**: Learning Embodied Agents via Evidence-Grounded Agentic Post-Training | Harness-based | [arXiv](https://arxiv.org/abs/2612.05163) · [Project](https://xpeng-robotics.github.io/EviPilot/) |
+| 2026-12-01 | **Neso**: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning | Harness-based | [arXiv](https://arxiv.org/abs/2612.02557) · [Interface](https://arxiv.org/html/2612.02557#A2.SS2) |
 | 2026-11-30 | **RoMA**: VLM as Universal Robot Policy via Environment Scaling | Native action | [arXiv](https://arxiv.org/abs/2611.41797) · [Interface](https://vlm-as-policy.github.io/RoMA/) |
+| 2026-11-24 | **RoboHarness-RL**: Agentic Reinforcement Learning for VLM-Based Robot Manipulation | Harness-based | [arXiv](https://arxiv.org/abs/2611.32016) · [Project](https://aim-uofa.github.io/RoboHarness-RL/) |
 | 2026-11-19 | **EmbodyAgent**: Post-Training Embodied VLM Agents via Distillation, SFT, and RL | Harness-based | [arXiv](https://arxiv.org/abs/2611.26196) |
 | 2026-11-13 | **Training Reasoning Models in Simulation to Natively Use Real Robots** | Native EEF/action | [arXiv](https://arxiv.org/abs/2611.18562) |
 | 2026-10-29 | **CaPtain**: Post-Training Open Robot-Use Agents with a Physics Critic | Harness-based | [arXiv](https://arxiv.org/abs/2610.40799) |
-| 2026-10-20 | **AgenticRoboRL**: Bringing Coding-Agent Post-Training to Agentic Robotics | Harness-based | [arXiv](https://arxiv.org/abs/2610.28589) |
-| 2026-09-09 | **Show-Harness**: Just a VLM Agent Can Play Robots | Harness-based | [arXiv](https://arxiv.org/abs/2609.10522) |
 
 [Full archive →](papers/training.md) &nbsp; · &nbsp; [Back to top ↑](#top)
 
@@ -90,13 +91,13 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 | 2026-12-09 | **RobotArena∞ 360**: Open-World Robot Evaluation with Simulation-Native Agentic Scoring | [arXiv](https://arxiv.org/abs/2612.15479) |
 | 2026-12-09 | **Robot Daily Exam**: Benchmarking Self-Improving Robot-Use Agents in Daily Work | [arXiv](https://arxiv.org/abs/2612.15352) |
 | 2026-12-09 | **RoboExam**: A Shared-Task Benchmark for Robotic Components and Systems | [arXiv](https://arxiv.org/abs/2612.15228) |
+| 2026-12-08 | **CaP-Safe**: Benchmarking Adversarial Robustness of Agent-Generated Robot Programs | [arXiv](https://arxiv.org/abs/2612.13899) |
 | 2026-12-07 | **RoboDeliberator**: Benchmarking Agentic Cognitive Capabilities in Interactive Embodied Tasks | [arXiv](https://arxiv.org/abs/2612.10561) |
 | 2026-12-07 | **e2RUA**: Evaluating and Evolving Vision-Language Robot-Use Agents | [arXiv](https://arxiv.org/abs/2612.10501) |
 | 2026-12-06 | **RoboShadow**: Benchmarking Bimanual Manipulation Policies in the Simulated Shadow of a Real Workbench | [arXiv](https://arxiv.org/abs/2612.09980) |
 | 2026-12-05 | **RoboMetriX**: Benchmarking Metric-Constrained Manipulation for Vision-Language Models | [arXiv](https://arxiv.org/abs/2612.08560) |
 | 2026-12-02 | **A Pilot of Robots’ Last Exam** | [arXiv](https://arxiv.org/abs/2612.04318) |
 | 2026-12-01 | **RoboEscape**: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents | [arXiv](https://arxiv.org/abs/2612.02012) |
-| 2026-12-01 | **RoboSimReady**: Can Coding Agents Construct Simulation from Real Observation for Robot Interaction? | [arXiv](https://arxiv.org/abs/2612.00957) · [Project](https://robosimready.github.io/) |
 
 [Full archive →](papers/benchmarks-and-data.md) &nbsp; · &nbsp; [Back to top ↑](#top)
 
@@ -111,11 +112,11 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 | 2026-12-09 | **MobileRUA**: An Agent Framework for Household Mobile Manipulation | [arXiv](https://arxiv.org/abs/2612.14377) |
 | 2026-12-08 | **Robota-RSI**: Toward Unified Harness Pre-Training, Consolidation, and Post-Training for Robot-Use Agents | [arXiv](https://arxiv.org/abs/2612.13193) |
 | 2026-12-08 | **Kinex**: One Self-Improving Agent for Every Robot | [arXiv](https://arxiv.org/abs/2612.12448) |
+| 2026-12-07 | **Rehearse, Then Act**: Safe, Constrained Long-Horizon Manipulation with a Digital Twin | [arXiv](https://arxiv.org/abs/2612.12095) |
 | 2026-12-07 | **R²SI**: Recursive Robot Self-Improvement for Generalizable Embodied Agents | [arXiv](https://arxiv.org/abs/2612.11024) |
 | 2026-12-07 | **ToaSt**: Touch as a State for Agentic Robot Manipulation `Auto` | [arXiv](https://arxiv.org/abs/2612.10533) |
+| 2026-12-07 | **CARIO**: Coding Agents for Long-Horizon Mobile Manipulation | [arXiv](https://arxiv.org/abs/2612.10357) |
 | 2026-12-04 | **Genie Master-Harness**: An Embodied Continual Harness for Persistent Multi-Robot Work | [arXiv](https://arxiv.org/abs/2612.06958) |
-| 2026-12-04 | **SpecMotion**: Toward Open-Ended Robot Motion Control `Auto` | [arXiv](https://arxiv.org/abs/2612.06860) |
-| 2026-11-30 | **Harness²**: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation | [arXiv](https://arxiv.org/abs/2611.41846) |
 
 [Full archive →](papers/action-and-control.md) &nbsp; · &nbsp; [Back to top ↑](#top)
 
@@ -129,6 +130,9 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 | 2026-12-09 | **SpecRUA**: Speculative Robot-Use Agents | [arXiv](https://arxiv.org/abs/2612.14929) |
 | 2026-12-08 | **FlashRUA**: Slow-Early, Fast-Late Robot-Use Agents via Amortized Action Queues and Quick Preemption | [arXiv](https://arxiv.org/abs/2612.13580) |
 | 2026-12-07 | **RUAcc-3D**: Toward Practical Robot-Use Agents via Chip and Harness Co-Design | [arXiv](https://arxiv.org/abs/2612.11103) |
+| 2026-12-06 | **EVA**: Geometry-Grounded Sparse Planning for Robotic Manipulation | [arXiv](https://arxiv.org/abs/2612.09399) |
+| 2026-12-03 | **Lower Cost, Better Actions**: ManipISA for Open-Weight Robot Agents | [arXiv](https://arxiv.org/abs/2612.05002) · [Code](https://github.com/Harbara-Ai/ManipISA) |
+| 2026-11-25 | **SOLVE**: Sparse, Ordered Keyposes Make LLM Agents Versatile and Efficient Robot Manipulator | [arXiv](https://arxiv.org/abs/2611.34750) · [Project](https://serenos.github.io/solve-website/) |
 | 2026-11-23 | **ACAP**: Asynchronous Coding Agents for Efficient Robot Control | [arXiv](https://arxiv.org/abs/2611.31205) |
 
 [Full archive →](papers/efficiency.md) &nbsp; · &nbsp; [Back to top ↑](#top)

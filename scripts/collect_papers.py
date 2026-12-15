@@ -52,24 +52,30 @@ QUERY = (
     'abs:"executable scene program" OR abs:"executable 3D code" OR '
     '(abs:"world model" AND (abs:"scene code" OR abs:"executable code")))) OR '
     '((cat:cs.CL OR cat:cs.AI OR cat:cs.CV OR cat:cs.SE OR cat:cs.LG OR cat:cs.IR OR cat:cs.RO) AND '
-    '(ti:memory OR ti:memories OR abs:"agent memory" OR abs:"agentic memory" OR '
-    'abs:"memory as code" OR abs:"code as memory" OR abs:"repository memory" OR '
-    'abs:"skill library" OR abs:"skill libraries" OR abs:"memory tokens" OR abs:"latent memory" OR '
-    'abs:"file-based memory" OR abs:"memory slots" OR abs:"procedural memory" OR '
-    '(abs:memory AND (abs:agents OR abs:MLLM OR abs:MLLMs OR abs:VLM OR abs:VLMs))))'
+    '(abs:"spatial memory" OR ti:"spatial memory" OR abs:"persistent scene graph" OR '
+    'abs:"spatial memories" OR abs:"scene graph memory" OR abs:"persistent spatial state" OR '
+    'abs:"persistent map" OR '
+    '((ti:memory OR ti:memories OR abs:memory) AND (abs:"object locations" OR abs:"spatial relations" OR '
+    'abs:"scene graph" OR abs:"topological map" OR abs:"scene program" OR abs:"spatial database" OR '
+    'abs:MLLM OR abs:MLLMs OR abs:VLM OR abs:VLMs OR abs:multimodal OR abs:"vision-language"))))'
 )
 MEMORY_LABELS = {"LLM Agent", "Native MLLM", "Code Memory", "World Memory"}
 AGENT_MEMORY = re.compile(
     r"\b(?:agentic memor(?:y|ies)|agent memor(?:y|ies)|(?:llms?\)?|language(?: model)?|coding|"
-    r"conversational|software)(?:[- ]based|[- ]powered)?[- ]agents?|agents? (?:based on|using|with) llms?)\b"
+    r"vlms?\)?|mllms?\)?)(?:[- ]based|[- ]powered)?[- ]agents?|agents? (?:based on|using|with) llms?)\b"
+)
+SPATIAL_STATE = re.compile(
+    r"\b(?:(?:spatial|scene|place|map|3d|object[- ]location|scene[- ]graph) memor(?:y|ies)|"
+    r"spatial (?:state|relation(?:ship)?s?|layouts?|maps?|databases?|knowledge)|scene (?:graphs?|layouts?|programs?|state)|"
+    r"(?:semantic|topological|occupancy|metric|3d) maps?|object (?:locations?|positions?|poses?|permanence)|"
+    r"room layouts?|route connectivity|landmark locations?|where objects (?:are|were)|persistent maps?)\b"
 )
 CODE_MEMORY = re.compile(
-    r"\b(?:memory as code|code as memory|(?:code|repository|repo|project|file(?:[- ]?system)?|executable)"
-    r"[- ](?:based |level |structured )?memor(?:y|ies)|coding agents?|software engineering agents?)\b"
-)
-CODE_STORE = re.compile(
-    r"\b(?:file[- ]?systems?|directory trees?|file hierarch\w*|markdown files?|codebases?|"
-    r"code repositor(?:y|ies)|skill librar(?:y|ies)|reusable (?:programs?|skills?|tools?))\b"
+    r"\b(?:memory as code|code as (?:spatial )?memory|scene programs?|(?:scene|map|spatial state) as code|"
+    r"(?:spatial memory|scene graphs?|object locations?) (?:represented |encoded |stored )?(?:as|in) (?:python|code)|"
+    r"(?:code[- ]based|programmatic|executable|programmable|queryable|python|sql) "
+    r"(?:spatial |3d )?(?:memor(?:y|ies)|maps?|scene graphs?|scene representations?|scene models?)|"
+    r"(?:map|scene graph|spatial memory) apis?|spatial databases?|(?:python|sql) queries)\b"
 )
 MULTIMODAL = re.compile(r"\b(?:mllms?|vlms?|(?:multimodal|vision[- ]language|video)(?: large)?(?: language)? models?)\b")
 INTERNAL_MEMORY = re.compile(
@@ -82,8 +88,9 @@ RESOURCE_MEMORY = re.compile(
 )
 MEMORY_TOPIC = re.compile(
     r"\b(?:(?:agentic|agent|episodic|semantic|procedural|visual|latent|persistent|external|"
-    r"long[- ]term|repository|native|recurrent|file[- ]based) memor(?:y|ies)|memory (?:as code|systems?|"
-    r"management|consolidation|organization|tokens?|slots?|banks?)|code as memory|skill librar(?:y|ies))\b"
+    r"long[- ]term|native|recurrent|spatial|3d|scene|place|scene[- ]graph|object[- ]location) memor(?:y|ies)|"
+    r"memory (?:as code|systems?|management|consolidation|organization|tokens?|slots?|banks?)|"
+    r"code as memory|persistent (?:spatial state|scene graphs?|maps?))\b"
 )
 CODE_WORLD = re.compile(
     r"\b(?:(?:code(?:[- ](?:based|conditioned))?|executable|programmatic)[- ]world models?"
@@ -253,7 +260,7 @@ def training_interface(text):
 
 
 def memory_focus(title, text):
-    """Find memory contributions independently of robots and executable world models."""
+    """Agent and code memory require spatial state. Native MLLM memory is independent."""
     # A resource constraint alone does not establish a memory mechanism.
     title = RESOURCE_MEMORY.sub("", title)
     text = RESOURCE_MEMORY.sub("", text)
@@ -261,17 +268,12 @@ def memory_focus(title, text):
         return []
 
     labels = []
-    agent = AGENT_MEMORY.search(text) or (
-        re.search(r"\b(?:llms?|large language models?)\b", text)
-        and re.search(r"\b(?:agents?|cross[- ]session|cross[- ]task|procedural|episodic)\b", text)
-    )
-    if agent:
+    spatial = SPATIAL_STATE.search(text)
+    if spatial and (AGENT_MEMORY.search(text) or re.search(r"\b(?:llms?|large language models?)\b", text)):
         labels.append("LLM Agent")
     if MULTIMODAL.search(text) and INTERNAL_MEMORY.search(text):
         labels.append("Native MLLM")
-    if CODE_MEMORY.search(text) or (CODE_STORE.search(text) and (
-        agent or re.search(r"\b(?:agents?|llms?|language models?)\b", text)
-    )):
+    if spatial and CODE_MEMORY.search(text):
         labels.append("Code Memory")
     return ["Memory", *labels] if labels else []
 
@@ -428,7 +430,7 @@ def render_latest(readme, archives):
         table = "\n".join([header, divider, *rows]) if rows else "No papers yet."
         if topic == "code-world-model" and not rows:
             table = (
-                "[**Memory**](papers/code-world-model.md#memory) · LLM Agent · Native MLLM · Code Memory · World Memory\n\n"
+                "[**Memory**](papers/code-world-model.md#memory) · Spatial agent memory · Code for spatial memory · Native MLLM · World Memory\n\n"
                 "[**RUA**](papers/code-world-model.md#rua) · Code world models for navigation and loco-manipulation"
             )
         sections.append(

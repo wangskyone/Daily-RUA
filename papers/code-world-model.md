@@ -2,18 +2,18 @@
 
 [Back to Daily RUA](../README.md) · [Memory](#memory) · [RUA](#rua) · [Reviewed papers](#reviewed-papers)
 
-This track follows two questions. How do agents and multimodal models preserve and reuse experience? How do robots use executable models of the world to plan their actions?
+How do language agents remember where things are? How do multimodal models retain observations? How do robots use executable models of the world to plan their actions?
 
 ## Memory
 
-Memory papers can come from any application domain. They can study the model itself or the organization of external memory, even without training, robots or a world model.
+**LLM Agent** and **Code Memory** papers must study memory of physical or simulated space. We prioritize work that represents, queries or updates this memory through code. Other spatial representations also qualify. A full simulator or a physical robot is optional.
 
-- **LLM Agent** · How does an agent write, retrieve, consolidate, correct or forget episodic, semantic and procedural memories across sessions or tasks?
+- **LLM Agent** · How does an agent remember object locations, spatial relationships, room layouts or route connectivity across observations? How does it revise that knowledge when an object moves or a route closes?
 - **Native MLLM** · How does a multimodal model update and read internal memory tokens, slots or recurrent states as new observations arrive? We distinguish these mechanisms from retrieval over an external store.
-- **Code Memory** · How do agents organize experience as programs, files, directories, indexes, graphs, databases or reusable skills? This includes how coding agents preserve project context, decisions and solutions across changes to a repository.
+- **Code Memory** · How does a scene program, queryable scene graph, spatial database or map API let an agent maintain spatial state? For example, an agent might update a cup’s location after moving it and later query which objects remain on the shelf.
 - **World Memory** · How does a code world model update persistent scene state and remember objects across viewpoints, occlusions and revisits?
 
-For each paper, we look for what is stored, where it lives, how it is updated and reused, and how the authors evaluate it. GPU memory savings, longer context windows, routine retrieval and code generation alone fall outside this scope.
+For spatial memory, we look for a concrete example of what the agent stores and reuses, how the authors evaluate it, and what role code plays. A navigation task or a public code release alone is insufficient. General conversation histories, software repository notes and generic skill libraries fall outside this scope.
 
 ## RUA
 

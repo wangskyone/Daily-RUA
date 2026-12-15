@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Robot-Use Agents · Training · Benchmarks · Efficiency · Memory &amp; Code World Models</strong><br>
-  A curated reading list on robot-use agents and how language and multimodal agents retain experience.
+  A curated reading list on robot-use agents, spatial memory and multimodal models.
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@
     <td width="50%" valign="top">
       <a href="#code-world-model"><img src="assets/icons/code-world-model.svg" width="44" height="44" alt="Memory and code world models"></a>
       <h3>04 · Memory &amp; Code World Models</h3>
-      <p>Agent memory, native multimodal memory, code and skill libraries, and executable world models for robotics.</p>
+      <p>Spatial memory for agents, especially maps and scenes represented in code, native multimodal memory and executable world models.</p>
       <a href="#code-world-model"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/code-world-model.md">Full archive</a>
     </td>
   </tr>
@@ -123,7 +123,7 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 
 ### 04 · Memory & Code World Models
 
-[**Memory**](papers/code-world-model.md#memory) · LLM Agent · Native MLLM · Code Memory · World Memory
+[**Memory**](papers/code-world-model.md#memory) · Spatial agent memory · Code for spatial memory · Native MLLM · World Memory
 
 [**RUA**](papers/code-world-model.md#rua) · Code world models for navigation and loco-manipulation
 

@@ -3,13 +3,13 @@
 <h1 align="center">Daily RUA</h1>
 
 <p align="center">
-  <strong>Robot-Use Agents · Training · Benchmarks · Control · Efficiency</strong><br>
+  <strong>Robot-Use Agents · Training · Benchmarks · Efficiency</strong><br>
   A curated reading list on how language agents observe, act and learn on robots.
 </p>
 
 <p align="center">
   <a href="#daily-updates"><img src="https://img.shields.io/badge/Review-Daily-0A7F5A?style=flat-square&amp;labelColor=253449" alt="Daily review"></a>
-  <a href="#paper-index"><img src="https://img.shields.io/badge/Research%20tracks-4-7D5CC6?style=flat-square&amp;labelColor=253449" alt="Four research tracks"></a>
+  <a href="#paper-index"><img src="https://img.shields.io/badge/Research%20tracks-3-7D5CC6?style=flat-square&amp;labelColor=253449" alt="Three research tracks"></a>
   <a href="#latest-papers"><img src="https://img.shields.io/badge/Latest%20papers-Up%20to%2010%20each-3F88D6?style=flat-square&amp;labelColor=253449" alt="Up to 10 papers per track"></a>
 </p>
 
@@ -26,34 +26,24 @@
 
 ## Paper index
 
-All four tracks prioritize **whole-body control (WBC)**. The `WBC` label marks papers that train, evaluate, control or improve the efficiency of agents coordinating multiple parts of the robot.
-
 <table>
   <tr>
-    <td width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="#training"><img src="assets/icons/training.svg" width="44" height="44" alt="Latest training papers"></a>
       <h3>01 · Robot LLM Training</h3>
-      <p>Training agents to call controllers or generate EEF and whole-body actions.</p>
+      <p>Training language models to call tools or predict robot actions directly.</p>
       <a href="#training"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/training.md">Full archive</a>
     </td>
-    <td width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="#benchmarks"><img src="assets/icons/benchmarks.svg" width="44" height="44" alt="Latest benchmarks papers"></a>
       <h3>02 · Benchmarks</h3>
-      <p>New tasks and scoring protocols for robot use, including manipulation while walking.</p>
+      <p>New tasks, environments and scoring protocols for robot-use agents.</p>
       <a href="#benchmarks"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/benchmarks-and-data.md">Full archive</a>
     </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="#control"><img src="assets/icons/control.svg" width="44" height="44" alt="Latest control papers"></a>
-      <h3>03 · Whole-Body Control &amp; Action Generation</h3>
-      <p>Agents coordinating legs or a mobile base with the torso and arms.</p>
-      <a href="#control"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/action-and-control.md">Full archive</a>
-    </td>
-    <td width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="#efficiency"><img src="assets/icons/efficiency.svg" width="44" height="44" alt="Latest efficiency papers"></a>
-      <h3>04 · Efficiency &amp; Latency</h3>
-      <p>Agent latency, controller scheduling and end-to-end task time.</p>
+      <h3>03 · Efficiency &amp; Latency</h3>
+      <p>Agent reasoning time, tool calls, scheduling and end-to-end latency.</p>
       <a href="#efficiency"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/efficiency.md">Full archive</a>
     </td>
   </tr>
@@ -98,33 +88,14 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 | 2026-12-07 | **e2RUA**: Evaluating and Evolving Vision-Language Robot-Use Agents | [arXiv](https://arxiv.org/abs/2612.10501) |
 | 2026-12-06 | **RoboShadow**: Benchmarking Bimanual Manipulation Policies in the Simulated Shadow of a Real Workbench | [arXiv](https://arxiv.org/abs/2612.09980) |
 | 2026-12-05 | **RoboMetriX**: Benchmarking Metric-Constrained Manipulation for Vision-Language Models | [arXiv](https://arxiv.org/abs/2612.08560) |
-| 2026-12-02 | **EmbodiVerse**: Benchmarking General Physical Intelligence for Open-World Embodiments `WBC` | [arXiv](https://arxiv.org/abs/2612.04362) |
+| 2026-12-02 | **EmbodiVerse**: Benchmarking General Physical Intelligence for Open-World Embodiments | [arXiv](https://arxiv.org/abs/2612.04362) |
 | 2026-12-02 | **A Pilot of Robots’ Last Exam** | [arXiv](https://arxiv.org/abs/2612.04318) |
 
 [Full archive →](papers/benchmarks-and-data.md) &nbsp; · &nbsp; [Back to top ↑](#top)
 
-<a id="control"></a>
-
-### 03 · Whole-Body Control & Action Generation
-
-| Date | Paper | Links |
-| :--- | :--- | :--- |
-| 2026-12-10 | **From My Robot to Yours**: Turning Local Experience into Transferable Robot Skills | [arXiv](https://arxiv.org/abs/2612.17072) · [Project](https://robot-opensauce.github.io/) |
-| 2026-12-10 | **Equations, Not Networks**: LLM-Written Robot Models for Data-Efficient Control from One Video `WBC` | [arXiv](https://arxiv.org/abs/2612.16265) |
-| 2026-12-09 | **Dataset as Policy**: Generalizing Dexterity through Agentic Composition | [arXiv](https://arxiv.org/abs/2612.14378) · [Project](https://jingliangli.com/DaP/) |
-| 2026-12-09 | **MobileRUA**: An Agent Framework for Household Mobile Manipulation | [arXiv](https://arxiv.org/abs/2612.14377) |
-| 2026-12-08 | **Robota-RSI**: Toward Unified Harness Pre-Training, Consolidation, and Post-Training for Robot-Use Agents | [arXiv](https://arxiv.org/abs/2612.13193) |
-| 2026-12-08 | **Kinex**: One Self-Improving Agent for Every Robot | [arXiv](https://arxiv.org/abs/2612.12448) |
-| 2026-12-07 | **Rehearse, Then Act**: Safe, Constrained Long-Horizon Manipulation with a Digital Twin | [arXiv](https://arxiv.org/abs/2612.12095) |
-| 2026-12-07 | **R²SI**: Recursive Robot Self-Improvement for Generalizable Embodied Agents | [arXiv](https://arxiv.org/abs/2612.11024) |
-| 2026-12-07 | **ToaSt**: Touch as a State for Agentic Robot Manipulation `Auto` | [arXiv](https://arxiv.org/abs/2612.10533) |
-| 2026-12-07 | **CARIO**: Coding Agents for Long-Horizon Mobile Manipulation | [arXiv](https://arxiv.org/abs/2612.10357) |
-
-[Full archive →](papers/action-and-control.md) &nbsp; · &nbsp; [Back to top ↑](#top)
-
 <a id="efficiency"></a>
 
-### 04 · Efficiency & Latency
+### 03 · Efficiency & Latency
 
 | Date | Paper | Links |
 | :--- | :--- | :--- |
@@ -154,7 +125,7 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 
 </details>
 
-**Related references** &nbsp; · &nbsp; [Data pipelines](papers/benchmarks-and-data.md#related-references) &nbsp; · &nbsp; [Execution diagnostics](papers/action-and-control.md#related-references) &nbsp; · &nbsp; [Policy comparisons](papers/efficiency.md#related-references)
+**Related references** &nbsp; · &nbsp; [Data pipelines](papers/benchmarks-and-data.md#related-references) &nbsp; · &nbsp; [Policy comparisons](papers/efficiency.md#related-references)
 
 ## Daily updates
 

@@ -6,8 +6,6 @@
 
 Each entry introduces a benchmark, builds evaluation environments or generates verifiable tasks for robot agents. [Data pipelines](#related-references) are listed separately.
 
-**WBC focus** · We prioritize tasks that require coordinated movement, such as manipulating objects while walking. Look for how the benchmark verifies balance, contact and task completion.
-
 Dates are first arXiv submissions or the public release date for the RoboWild technical report.
 
 | Date | Paper | Tags | Contribution |
@@ -21,7 +19,7 @@ Dates are first arXiv submissions or the public release date for the RoboWild te
 | 2026-12-06 | [RoboShadow: Benchmarking Bimanual Manipulation Policies in the Simulated Shadow of a Real Workbench](https://arxiv.org/abs/2612.09980) | RUA evaluation · Paired sim + real · Timing | Pairs nine hardware tasks with simulation and builds a 51-task bimanual exam. The simulator keeps running during model inference. |
 | 2026-12-05 | [RoboMetriX: Benchmarking Metric-Constrained Manipulation for Vision-Language Models](https://arxiv.org/abs/2612.08560) | RUA benchmark · Sim · Metric constraints | Pairs measurement questions with manipulation in matched scenes across 20 tasks that vary length, angle, area, or volume targets. |
 | 2026-12-02 | [A Pilot of Robots’ Last Exam](https://arxiv.org/abs/2612.04318) | RUA benchmark · Sim · Workplace workflows | Tests whether agents can complete multi-step jobs with physical prerequisites across eight evaluated pilot workplaces. |
-| 2026-12-02 | [EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments](https://arxiv.org/abs/2612.04362) | WBC · Embodiment adaptation · Sim | Builds 1,000 tasks across 143 embodiments with stepwise success and failure checks. Tasks include quadruped recovery using the legs and a manipulator for support, and humanoid balance during upper-body motion. |
+| 2026-12-02 | [EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments](https://arxiv.org/abs/2612.04362) | Embodiment adaptation · Sim | Builds 1,000 tasks across 143 embodiments with stepwise success and failure checks. Tasks include quadruped recovery using the legs and a manipulator for support, and humanoid balance during upper-body motion. |
 | 2026-12-01 | [RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents](https://arxiv.org/abs/2612.02012) | RUA benchmark · Sim · Procedural generation | Composes reusable mechanisms into levels across five difficulty tiers. Symbolic planning and physics replay verify solutions and measure progress. |
 | 2026-12-01 | [RoboSimReady: Can Coding Agents Construct Simulation from Real Observation for Robot Interaction?](https://arxiv.org/abs/2612.00957) | Benchmark construction · Real-to-sim · Two engines | Tests whether agents can turn scene videos, object references and demonstrations into usable simulators. Executable checks test loading, contact stability, articulation, grasping and demonstration replay. [Project](https://robosimready.github.io/) |
 | 2026-12-01 | [PersonaRobotBench: A Benchmark for User-Preference Inference and Personalized Robot Execution](https://arxiv.org/abs/2612.01475) | Personalized execution · Counterfactual tasks · G1 simulation | Pairs 100 daily tasks with 217 preference cases in Isaac Sim. Each task keeps the scene and instruction fixed while user requirements vary. Separate tests measure preference inference and execution against trajectory and outcome checks. |

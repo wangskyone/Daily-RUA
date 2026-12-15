@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect recent arXiv papers into the four Daily RUA archives."""
+"""Collect recent arXiv papers into the three Daily RUA archives."""
 
 import argparse
 import re
@@ -23,7 +23,6 @@ LATEST_END = "<!-- daily-rua:latest:end -->"
 TRACK_LABELS = {
     "training": ("training", "Robot LLM Training"),
     "benchmarks-and-data": ("benchmarks", "Benchmarks"),
-    "action-and-control": ("control", "Whole-Body Control & Action Generation"),
     "efficiency": ("efficiency", "Efficiency & Latency"),
 }
 PAPER_ROW = re.compile(r"^\| \d{4}-\d{2}-\d{2} \|")
@@ -42,14 +41,10 @@ QUERY = (
     '(abs:"robot-use agent" OR abs:"robot use agent" OR ti:"robot use" OR '
     'ti:"robot agent" OR ti:"robot control" OR ti:"embodied agent" OR '
     'ti:"agentic robotics" OR ti:"robotic harness" OR ti:"robotic harnesses" OR '
-    '((abs:"whole-body control" OR abs:"whole-body motion" OR abs:"whole-body IK" OR '
-    'abs:"WBC" OR abs:"loco-manipulation" OR abs:"locomanipulation") AND '
-    '(abs:"coding agent" OR abs:"language agent" OR abs:"LLM" OR abs:"VLM")) OR '
     '((ti:benchmark OR ti:benchmarking OR ti:testbed OR ti:exam) AND '
     '(abs:"robot agents" OR abs:"robotic agents" OR abs:"coding agents" OR '
     'abs:"VLM agents" OR abs:"agentic robot control" OR abs:"robot-use interface")))'
 )
-WHOLE_BODY = r"\b(?:whole[- ]body (?:control\w*|motion|ik|inverse kinematics|manipulation)|wbc|loco[- ]?manipulation)\b"
 TOPICS = {
     "training": {
         "Post-training": r"\b(?:post[- ]train\w*|fine[- ]tun\w*|sft)\b",
@@ -58,11 +53,6 @@ TOPICS = {
     "benchmarks-and-data": {
         "Benchmark": r"\b(?:benchmark(?:s|ing)?|testbed|evaluation protocol)\b",
         "Data curation": r"\b(?:data (?:curation|generation|pipeline|collection)|demonstration(?:s)? (?:generation|collection)|generat\w* (?:robot )?data|synthetic demonstrations|expert traces|rollout data|dataset generation)\b",
-    },
-    "action-and-control": {
-        "EEF/action": r"\b(?:end[- ]effector|eef|cartesian pose|joint[- ]space|action chunks?|continuous trajector\w*)\b",
-        "IK/FK or planning": r"\b(?:inverse kinematics|forward kinematics|ik solver|fk solver|motion planning|trajectory optimization)\b",
-        "Skills/tools": r"\b(?:skills?|primitives?|tool calls?|tool[- ]use|code[- ]as[- ]policy|programmatic polic\w*|harness\w*)\b",
     },
     "efficiency": {
         "Latency or throughput": r"\b(?:latenc\w*|sub[- ]second|tokens per second|wall[- ]clock|task (?:completion )?time|time cost|speculat\w*|action queues?)\b",
@@ -220,18 +210,13 @@ def classify(paper):
         if (match := re.search(RUA, sentence))
     )
     if not rua_focus:
-        body_agent = (
-            re.search(WHOLE_BODY, text)
-            and re.search(MODEL, text)
-            and (re.search(AGENT, text) or re.search(r"\b(?:llm|language) agents?\b", text))
-        )
-        if not body_agent and not re.search(PHYSICAL, title) and not re.search(EXECUTION, title):
+        if not re.search(PHYSICAL, title) and not re.search(EXECUTION, title):
             return None
         robot_agent = all(re.search(pattern, text) for pattern in (MODEL, AGENT, EXECUTION))
         robot_benchmark = re.search(BENCHMARK_TITLE, title) and all(
             re.search(pattern, text) for pattern in (MODEL, BENCHMARK_EXECUTION, MODEL_EXECUTION)
         )
-        if not body_agent and not robot_agent and not robot_benchmark:
+        if not robot_agent and not robot_benchmark:
             return None
         if re.search(r"\b(?:video annotation|reconstruction)\b", title):
             return None
@@ -254,11 +239,7 @@ def classify(paper):
         if matched:
             signals[topic] = matched
             scores[topic] = len(matched) + 3 * title_hits
-    # WBC can apply to any track. Leave the confirmed WBC label to reviewers.
-    whole_body = re.search(WHOLE_BODY, text)
     if not scores:
-        if whole_body:
-            return "action-and-control", ["Auto"], ["Whole-body control candidate"]
         return None
 
     topic = max(scores, key=scores.get)
@@ -274,10 +255,8 @@ def classify(paper):
         if other_topic != topic:
             tags.append({
                 "training": "Training", "benchmarks-and-data": "Benchmark/Data",
-                "action-and-control": "Control", "efficiency": "Efficiency",
+                "efficiency": "Efficiency",
             }[other_topic])
-    if whole_body:
-        signals[topic].append("Whole-body control candidate")
     return topic, tags, signals[topic]
 
 
@@ -307,13 +286,11 @@ def latest_row(topic, date, paper, tags, notes):
     links.extend(re.findall(r"\[(?:Project|Code|Demo|Dataset|Interface)\]\(https?://[^)]+\)", notes, re.I))
 
     labels = tags.split(" · ")
-    if "WBC" in labels and "Auto" not in labels:
-        paper += " `WBC`"
     if "Auto" in labels:
         paper += " `Auto`"
     cells = [date, paper]
     if topic == "training":
-        interface = next((tag for tag in labels if tag not in {"Auto", "Announced", "WBC"}), "Training unclear")
+        interface = next((tag for tag in labels if tag not in {"Auto", "Announced"}), "Training unclear")
         cells.append(interface)
     cells.append(" · ".join(links) or "—")
     return "| " + " | ".join(cells) + " |"
@@ -368,6 +345,9 @@ def update_archives(papers, dry_run):
     files = {topic: ARCHIVE / f"{topic}.md" for topic in TOPICS}
     originals = {topic: path.read_text(encoding="utf-8") for topic, path in files.items()}
     known = set(ARXIV_ID.findall("\n".join(originals.values())))
+    # Keep retired papers in the duplicate check without updating their files.
+    for archived in (ROOT / "archive").glob("*.md"):
+        known.update(ARXIV_ID.findall(archived.read_text(encoding="utf-8")))
     additions = {topic: [] for topic in TOPICS}
     for paper in papers.values():
         if paper.identifier in known:

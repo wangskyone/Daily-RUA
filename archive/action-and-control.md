@@ -1,17 +1,15 @@
-# Whole-Body Control & Action Generation
+# Action Generation and Control (archived)
 
 [Back to Daily RUA](../README.md)
 
+This collection closed on 2026-12-15. The papers below are preserved for reference.
+
 ## Reviewed papers
-
-We prioritize **whole-body control (WBC)** for robot-use agents. How does the agent coordinate the legs or mobile base, torso and arms while reaching, balancing or maintaining contact?
-
-The **WBC** tag identifies papers where the agent generates coordinated whole-body motion or calls a whole-body controller. Notes describe what the agent commands, what the controller solves and how feedback changes the next action. **Mobile manipulation** also covers systems that move and reach in separate stages. The archive retains earlier work on tabletop control and action interfaces.
 
 | Date | Paper | Tags | Contribution |
 | --- | --- | --- | --- |
 | 2026-12-10 | [From My Robot to Yours: Turning Local Experience into Transferable Robot Skills](https://arxiv.org/abs/2612.17072) | OpenSauce · Skills · Platform-specific MCP tools | A coding agent distills reusable task skills. Another agent adapts them through the target robot’s MCP interface across eight simulation platforms and two real embodiments. [Project](https://robot-opensauce.github.io/) |
-| 2026-12-10 | [Equations, Not Networks: LLM-Written Robot Models for Data-Efficient Control from One Video](https://arxiv.org/abs/2612.16265) | WBC · Whole-body references · Sim | An LLM writes a whole-body reference for a Go2 half-turn jump and fits a dynamics model using rollout feedback. PPO learns to coordinate trunk rotation and leg contacts. Scoring checks airborne rotation, landing and stability. |
+| 2026-12-10 | [Equations, Not Networks: LLM-Written Robot Models for Data-Efficient Control from One Video](https://arxiv.org/abs/2612.16265) | Whole-body references · Sim | An LLM writes a whole-body reference for a Go2 half-turn jump and fits a dynamics model using rollout feedback. PPO learns to coordinate trunk rotation and leg contacts. Scoring checks airborne rotation, landing and stability. |
 | 2026-12-09 | [MobileRUA: An Agent Framework for Household Mobile Manipulation](https://arxiv.org/abs/2612.14377) | Mobile manipulation · Base and torso positioning · Sim | The agent uses arm reachability masks computed from forward kinematics to reposition the base or adjust torso height before reaching. It can revise contact points or command incremental EEF motions after observing an obstruction. |
 | 2026-12-09 | [Dataset as Policy: Generalizing Dexterity through Agentic Composition](https://arxiv.org/abs/2612.14378) | Contact primitives · Code generation · Real hands | A coding agent composes a graph of contact segments from 300 hours of teleoperation, fits motions using stereo vision and touch, and programs missing transitions. [Project](https://jingliangli.com/DaP/) |
 | 2026-12-08 | [Robota-RSI: Toward Unified Harness Pre-Training, Consolidation, and Post-Training for Robot-Use Agents](https://arxiv.org/abs/2612.13193) | Harness optimization · Fixed model weights · Sim-to-real | Uses execution feedback to rewrite instructions and tools, then consolidates successful tool sequences into reusable skills. Its pre- and post-training stages update the harness around the model. |
@@ -27,23 +25,19 @@ The **WBC** tag identifies papers where the agent generates coordinated whole-bo
 | 2026-11-01 | [Democratizing Robot-Use Agents: A Unified Harness with Open Models](https://arxiv.org/abs/2611.01560) | Unified tools · EEF, IK/FK & motion planning · Sim + real | Maps common perception and motion calls to simulator and real-robot backends through adapters. Supports open-weight agent execution, further training, and hybrid configurations with a learned policy. [Code](https://github.com/Open-RUA/uni-robot-agent) · [IK/FK interface](https://github.com/Open-RUA/uni-robot-agent/blob/main/docs/integrations.md#coordinated-arm-targets) |
 | 2026-10-04 | [RobotUse: Allocating Computation, Context, and Decisions](https://arxiv.org/abs/2610.04929) | Visual target and pose selection · Motion planning · Execution feedback | A VLM selects targets and poses while the backend handles geometry, motion planning, and control. Subagents condense subgoal interactions and a persistent playbook retains experience. [Project](https://robotuse-team.github.io/) |
 | 2026-09-21 | [An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond](https://arxiv.org/abs/2609.24170) | EEF commands through a thin harness · RoboProbe L3 | Investigates the model directly specifying EEF motions through an inspection-and-execution interface. RoboProbe distinguishes this action path from high-level model supervision. |
-| 2026-09-21 | [MimicAgent: Quadruped Skills via Prompt-to-Trajectory Generation](https://arxiv.org/abs/2609.24145) | WBC · Code-generated trajectories · Sim-to-real | A coding agent generates and revises base and foot trajectories using kinematic checks. A 50 Hz tracking policy coordinates 12 leg joints and four wheels on Go2-W. The authors test five skills on hardware. [Project](https://luckykantnayak.github.io/mimic-agent/) |
+| 2026-09-21 | [MimicAgent: Quadruped Skills via Prompt-to-Trajectory Generation](https://arxiv.org/abs/2609.24145) | Code-generated trajectories · Sim-to-real | A coding agent generates and revises base and foot trajectories using kinematic checks. A 50 Hz tracking policy coordinates 12 leg joints and four wheels on Go2-W. The authors test five skills on hardware. [Project](https://luckykantnayak.github.io/mimic-agent/) |
 | 2022-09-16 | [Code as Policies: Language Model Programs for Embodied Control](https://arxiv.org/abs/2209.07753) | Code as policy · Primitive APIs · Feedback loops | Uses few-shot language-to-code examples to generate programs that call perception and control primitives, including waypoint and reactive policies. |
 
-For direct model-generated trajectories and EEF poses, see **Unified-RUA** and **PEAR** in [Robot LLM Training](training.md#reviewed-papers).
+For direct model-generated trajectories and EEF poses, see **Unified-RUA** and **PEAR** in [Robot LLM Training](../papers/training.md#reviewed-papers).
 
 ## Automatically collected papers
 
 **Auto** rows are provisional title-and-abstract matches. The date is the first submission date when available or the arXiv announcement date otherwise.
 
-<!-- daily-rua:auto:start -->
-
 | Date | Paper | Tags | Matched signals |
 | --- | --- | --- | --- |
 | 2026-12-07 | [ToaSt: Touch as a State for Agentic Robot Manipulation](https://arxiv.org/abs/2612.10533) | Auto | Skills/tools |
 | 2026-12-04 | [SpecMotion: Toward Open-Ended Robot Motion Control](https://arxiv.org/abs/2612.06860) | Auto | Skills/tools |
-
-<!-- daily-rua:auto:end -->
 
 ## Related references
 

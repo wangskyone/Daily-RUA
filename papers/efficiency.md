@@ -6,7 +6,7 @@
 
 These papers measure robot-use agent costs across reasoning, tool calls, scheduling and physical execution. [Policy-level comparisons](#related-references) are listed separately.
 
-**WBC focus** · We prioritize studies of how agents schedule decisions, replan and send commands during whole-body motion. We distinguish the agent’s decision rate from the controller’s tracking rate.
+We distinguish how often an agent makes decisions from how often a controller updates the robot.
 
 | Date | Paper | Tags | Contribution |
 | --- | --- | --- | --- |

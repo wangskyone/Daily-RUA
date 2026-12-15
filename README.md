@@ -3,13 +3,13 @@
 <h1 align="center">Daily RUA</h1>
 
 <p align="center">
-  <strong>Robot-Use Agents · Training · Benchmarks · Efficiency</strong><br>
+  <strong>Robot-Use Agents · Training · Benchmarks · Efficiency · Code World Model</strong><br>
   A curated reading list on how language agents observe, act and learn on robots.
 </p>
 
 <p align="center">
   <a href="#daily-updates"><img src="https://img.shields.io/badge/Review-Daily-0A7F5A?style=flat-square&amp;labelColor=253449" alt="Daily review"></a>
-  <a href="#paper-index"><img src="https://img.shields.io/badge/Research%20tracks-3-7D5CC6?style=flat-square&amp;labelColor=253449" alt="Three research tracks"></a>
+  <a href="#paper-index"><img src="https://img.shields.io/badge/Research%20tracks-4-7D5CC6?style=flat-square&amp;labelColor=253449" alt="Four research tracks"></a>
   <a href="#latest-papers"><img src="https://img.shields.io/badge/Latest%20papers-Up%20to%2010%20each-3F88D6?style=flat-square&amp;labelColor=253449" alt="Up to 10 papers per track"></a>
 </p>
 
@@ -28,23 +28,31 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="#training"><img src="assets/icons/training.svg" width="44" height="44" alt="Latest training papers"></a>
       <h3>01 · Robot LLM Training</h3>
       <p>Training language models to call tools or predict robot actions directly.</p>
       <a href="#training"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/training.md">Full archive</a>
     </td>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="#benchmarks"><img src="assets/icons/benchmarks.svg" width="44" height="44" alt="Latest benchmarks papers"></a>
       <h3>02 · Benchmarks</h3>
       <p>New tasks, environments and scoring protocols for robot-use agents.</p>
       <a href="#benchmarks"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/benchmarks-and-data.md">Full archive</a>
     </td>
-    <td width="33%" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="#efficiency"><img src="assets/icons/efficiency.svg" width="44" height="44" alt="Latest efficiency papers"></a>
       <h3>03 · Efficiency &amp; Latency</h3>
       <p>Agent reasoning time, tool calls, scheduling and end-to-end latency.</p>
       <a href="#efficiency"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/efficiency.md">Full archive</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="#code-world-model"><img src="assets/icons/code-world-model.svg" width="44" height="44" alt="Code world models"></a>
+      <h3>04 · Code World Model</h3>
+      <p>Executable models for persistent memory, robot navigation and loco-manipulation.</p>
+      <a href="#code-world-model"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/code-world-model.md">Full archive</a>
     </td>
   </tr>
 </table>
@@ -111,6 +119,16 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 
 [Full archive →](papers/efficiency.md) &nbsp; · &nbsp; [Back to top ↑](#top)
 
+<a id="code-world-model"></a>
+
+### 04 · Code World Model
+
+[**Memory**](papers/code-world-model.md#memory) · Persistent state and scene revisits
+
+[**RUA**](papers/code-world-model.md#rua) · Navigation and loco-manipulation
+
+[Full archive →](papers/code-world-model.md) &nbsp; · &nbsp; [Back to top ↑](#top)
+
 <!-- daily-rua:latest:end -->
 
 ## Reading guide
@@ -129,7 +147,7 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 
 ## Daily updates
 
-The maintainer reviews a daily shortlist and selects papers for the archives. To suggest a paper, open an issue or pull request with its link, main contribution and evidence for the relevant interface, benchmark or timing result.
+The maintainer reviews a daily shortlist and selects papers for the archives. To suggest a paper, open an issue or pull request with its link, main contribution and evidence for the relevant interface, benchmark, timing result or executable world model.
 
 <details>
 <summary><strong>Refresh the paper tables</strong></summary>

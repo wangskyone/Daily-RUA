@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect recent arXiv papers into the three Daily RUA archives."""
+"""Collect recent arXiv papers for Daily RUA."""
 
 import argparse
 import re
@@ -24,6 +24,7 @@ TRACK_LABELS = {
     "training": ("training", "Robot LLM Training"),
     "benchmarks-and-data": ("benchmarks", "Benchmarks"),
     "efficiency": ("efficiency", "Efficiency & Latency"),
+    "code-world-model": ("code-world-model", "Code World Model"),
 }
 PAPER_ROW = re.compile(r"^\| \d{4}-\d{2}-\d{2} \|")
 ARXIV_API = "https://export.arxiv.org/api/query"
@@ -37,14 +38,32 @@ END = "<!-- daily-rua:auto:end -->"
 TABLE_HEAD = "| Date | Paper | Tags | Matched signals |\n| --- | --- | --- | --- |"
 ARXIV_ID = re.compile(r"https?://arxiv\.org/abs/(\d{4}\.\d{4,5})(?:v\d+)?\b")
 QUERY = (
-    '(cat:cs.RO OR cat:cs.AI OR cat:cs.CV) AND '
+    '((cat:cs.RO OR cat:cs.AI OR cat:cs.CV) AND '
     '(abs:"robot-use agent" OR abs:"robot use agent" OR ti:"robot use" OR '
     'ti:"robot agent" OR ti:"robot control" OR ti:"embodied agent" OR '
     'ti:"agentic robotics" OR ti:"robotic harness" OR ti:"robotic harnesses" OR '
     '((ti:benchmark OR ti:benchmarking OR ti:testbed OR ti:exam) AND '
     '(abs:"robot agents" OR abs:"robotic agents" OR abs:"coding agents" OR '
-    'abs:"VLM agents" OR abs:"agentic robot control" OR abs:"robot-use interface")))'
+    'abs:"VLM agents" OR abs:"agentic robot control" OR abs:"robot-use interface")))) OR '
+    '((cat:cs.RO OR cat:cs.AI OR cat:cs.CV OR cat:cs.LG OR cat:cs.GR) AND '
+    '(ti:"code world model" OR abs:"code world model" OR ti:"code world models" OR '
+    'abs:"code world models" OR abs:"world model as code" OR abs:"code-based world model" OR '
+    'abs:"programmatic world model" OR abs:"executable world model" OR '
+    'abs:"executable scene program" OR abs:"executable 3D code" OR '
+    '(abs:"world model" AND (abs:"scene code" OR abs:"executable code"))))'
 )
+CODE_WORLD = re.compile(
+    r"\b(?:(?:code(?:[- ](?:based|conditioned))?|executable|programmatic)[- ]world models?"
+    r"|world models? as code|code as (?:a )?world model|executable (?:3d )?scene (?:programs?|code))\b"
+)
+WORLD_REPRESENTATION = re.compile(
+    r"\b(?:executable (?:3d )?code|scene (?:code|programs?))\b"
+)
+WORLD_FOCUS = {
+    "Memory": r"\b(?:memor(?:y|ies)|revisit\w*|persistent (?:world |scene |object )?(?:state|memory|identity|consequences)|object permanence|spatial consistency)\b",
+    "Navigation": r"\b(?:navigat\w*|vln|path planning|route planning)\b",
+    "Loco-Manipulation": r"\b(?:loco[- ]?manipulat\w*|mobile manipulation|mobile manipulators?)\b",
+}
 TOPICS = {
     "training": {
         "Post-training": r"\b(?:post[- ]train\w*|fine[- ]tun\w*|sft)\b",
@@ -141,7 +160,7 @@ def atom_papers():
     offset = 0
     while True:
         url = ARXIV_API + "?" + urlencode({
-            "search_query": f"{QUERY} AND submittedDate:[{start}0000 TO {stop}2359]",
+            "search_query": f"({QUERY}) AND submittedDate:[{start}0000 TO {stop}2359]",
             "sortBy": "submittedDate",
             "sortOrder": "descending",
             "start": offset,
@@ -200,9 +219,31 @@ def training_interface(text):
     return "Training unclear"
 
 
+def world_model_focus(text):
+    """Require evidence of both executable state and a supported use case."""
+    explicit = any(
+        not re.search(COMPARISON, sentence[:match.start()])
+        for sentence in re.split(r"[.!?]\s+", text)
+        if (match := CODE_WORLD.search(sentence))
+    )
+    if not explicit and not (re.search(r"\bworld models?\b", text) and WORLD_REPRESENTATION.search(text)):
+        return []
+    labels = ["Memory"] if re.search(WORLD_FOCUS["Memory"], text) else []
+    tasks = [key for key in ("Navigation", "Loco-Manipulation") if re.search(WORLD_FOCUS[key], text)]
+    if tasks:
+        labels.extend(["RUA", *tasks])
+    return labels
+
+
 def classify(paper):
     title = normalized(paper.title)
     text = f"{title}. {normalized(paper.abstract)}"
+    if re.search(r"\b(?:survey|systematic review|literature review|position paper)\b", title):
+        return None
+    # Memory papers can study executable state without a physical robot.
+    focus = world_model_focus(text)
+    if focus:
+        return "code-world-model", ["Auto", *focus], ["Executable world model", *focus]
     # Mentions used only to introduce a comparison do not establish the proposed agent.
     rua_focus = any(
         not re.search(COMPARISON, sentence[:match.start()])
@@ -220,9 +261,6 @@ def classify(paper):
             return None
         if re.search(r"\b(?:video annotation|reconstruction)\b", title):
             return None
-    if re.search(r"\b(?:survey|systematic review|literature review|position paper)\b", title):
-        return None
-
     training_text = NO_TRAINING.sub("", text)
     signals = {}
     scores = {}
@@ -292,6 +330,8 @@ def latest_row(topic, date, paper, tags, notes):
     if topic == "training":
         interface = next((tag for tag in labels if tag not in {"Auto", "Announced"}), "Training unclear")
         cells.append(interface)
+    elif topic == "code-world-model":
+        cells.append(" · ".join(tag for tag in labels if tag in WORLD_FOCUS or tag == "RUA") or "—")
     cells.append(" · ".join(links) or "—")
     return "| " + " | ".join(cells) + " |"
 
@@ -324,10 +364,17 @@ def render_latest(readme, archives):
         columns = ["Date", "Paper"]
         if topic == "training":
             columns.append("Interface")
+        elif topic == "code-world-model":
+            columns.append("Focus")
         columns.append("Links")
         header = "| " + " | ".join(columns) + " |"
         divider = "| " + " | ".join([":---"] * len(columns)) + " |"
         table = "\n".join([header, divider, *rows]) if rows else "No papers yet."
+        if topic == "code-world-model" and not rows:
+            table = (
+                "[**Memory**](papers/code-world-model.md#memory) · Persistent state and scene revisits\n\n"
+                "[**RUA**](papers/code-world-model.md#rua) · Navigation and loco-manipulation"
+            )
         sections.append(
             f'<a id="{anchor}"></a>\n\n'
             f"### {number:02} · {label}\n\n"
@@ -342,13 +389,13 @@ def render_latest(readme, archives):
 
 
 def update_archives(papers, dry_run):
-    files = {topic: ARCHIVE / f"{topic}.md" for topic in TOPICS}
+    files = {topic: ARCHIVE / f"{topic}.md" for topic in TRACK_LABELS}
     originals = {topic: path.read_text(encoding="utf-8") for topic, path in files.items()}
     known = set(ARXIV_ID.findall("\n".join(originals.values())))
     # Keep retired papers in the duplicate check without updating their files.
     for archived in (ROOT / "archive").glob("*.md"):
         known.update(ARXIV_ID.findall(archived.read_text(encoding="utf-8")))
-    additions = {topic: [] for topic in TOPICS}
+    additions = {topic: [] for topic in files}
     for paper in papers.values():
         if paper.identifier in known:
             continue

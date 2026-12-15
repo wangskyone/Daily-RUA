@@ -3,8 +3,8 @@
 <h1 align="center">Daily RUA</h1>
 
 <p align="center">
-  <strong>Robot-Use Agents · Training · Benchmarks · Efficiency · Code World Model</strong><br>
-  A curated reading list on how language agents observe, act and learn on robots.
+  <strong>Robot-Use Agents · Training · Benchmarks · Efficiency · Memory &amp; Code World Models</strong><br>
+  A curated reading list on robot-use agents and how language and multimodal agents retain experience.
 </p>
 
 <p align="center">
@@ -49,9 +49,9 @@
       <a href="#efficiency"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/efficiency.md">Full archive</a>
     </td>
     <td width="50%" valign="top">
-      <a href="#code-world-model"><img src="assets/icons/code-world-model.svg" width="44" height="44" alt="Code world models"></a>
-      <h3>04 · Code World Model</h3>
-      <p>Executable models for persistent memory, robot navigation and loco-manipulation.</p>
+      <a href="#code-world-model"><img src="assets/icons/code-world-model.svg" width="44" height="44" alt="Memory and code world models"></a>
+      <h3>04 · Memory &amp; Code World Models</h3>
+      <p>Agent memory, native multimodal memory, code and skill libraries, and executable world models for robotics.</p>
       <a href="#code-world-model"><strong>Latest papers →</strong></a> &nbsp; · &nbsp; <a href="papers/code-world-model.md">Full archive</a>
     </td>
   </tr>
@@ -121,11 +121,11 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 
 <a id="code-world-model"></a>
 
-### 04 · Code World Model
+### 04 · Memory & Code World Models
 
-[**Memory**](papers/code-world-model.md#memory) · Persistent state and scene revisits
+[**Memory**](papers/code-world-model.md#memory) · LLM Agent · Native MLLM · Code Memory · World Memory
 
-[**RUA**](papers/code-world-model.md#rua) · Navigation and loco-manipulation
+[**RUA**](papers/code-world-model.md#rua) · Code world models for navigation and loco-manipulation
 
 [Full archive →](papers/code-world-model.md) &nbsp; · &nbsp; [Back to top ↑](#top)
 
@@ -147,7 +147,7 @@ Up to **10 papers per track**, newest first. Open a full archive for contributio
 
 ## Daily updates
 
-The maintainer reviews a daily shortlist and selects papers for the archives. To suggest a paper, open an issue or pull request with its link, main contribution and evidence for the relevant interface, benchmark, timing result or executable world model.
+The maintainer reviews a daily shortlist and selects papers for the archives. To suggest a paper, open an issue or pull request with its link, main contribution and evidence for the relevant interface, benchmark, timing result, memory design or executable world model.
 
 <details>
 <summary><strong>Refresh the paper tables</strong></summary>

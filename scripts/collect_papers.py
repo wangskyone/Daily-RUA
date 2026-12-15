@@ -24,11 +24,11 @@ TRACK_LABELS = {
     "training": ("training", "Robot LLM Training"),
     "benchmarks-and-data": ("benchmarks", "Benchmarks"),
     "efficiency": ("efficiency", "Efficiency & Latency"),
-    "code-world-model": ("code-world-model", "Code World Model"),
+    "code-world-model": ("code-world-model", "Memory & Code World Models"),
 }
 PAPER_ROW = re.compile(r"^\| \d{4}-\d{2}-\d{2} \|")
 ARXIV_API = "https://export.arxiv.org/api/query"
-ARXIV_RSS = "https://rss.arxiv.org/rss/cs.RO+cs.AI+cs.CV"
+ARXIV_RSS = "https://rss.arxiv.org/rss/cs.RO+cs.AI+cs.CV+cs.CL+cs.SE"
 ATOM = "{http://www.w3.org/2005/Atom}"
 OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ANNOUNCE_TYPE = "{http://arxiv.org/schemas/atom}announce_type"
@@ -50,7 +50,40 @@ QUERY = (
     'abs:"code world models" OR abs:"world model as code" OR abs:"code-based world model" OR '
     'abs:"programmatic world model" OR abs:"executable world model" OR '
     'abs:"executable scene program" OR abs:"executable 3D code" OR '
-    '(abs:"world model" AND (abs:"scene code" OR abs:"executable code"))))'
+    '(abs:"world model" AND (abs:"scene code" OR abs:"executable code")))) OR '
+    '((cat:cs.CL OR cat:cs.AI OR cat:cs.CV OR cat:cs.SE OR cat:cs.LG OR cat:cs.IR OR cat:cs.RO) AND '
+    '(ti:memory OR ti:memories OR abs:"agent memory" OR abs:"agentic memory" OR '
+    'abs:"memory as code" OR abs:"code as memory" OR abs:"repository memory" OR '
+    'abs:"skill library" OR abs:"skill libraries" OR abs:"memory tokens" OR abs:"latent memory" OR '
+    'abs:"file-based memory" OR abs:"memory slots" OR abs:"procedural memory" OR '
+    '(abs:memory AND (abs:agents OR abs:MLLM OR abs:MLLMs OR abs:VLM OR abs:VLMs))))'
+)
+MEMORY_LABELS = {"LLM Agent", "Native MLLM", "Code Memory", "World Memory"}
+AGENT_MEMORY = re.compile(
+    r"\b(?:agentic memor(?:y|ies)|agent memor(?:y|ies)|(?:llms?\)?|language(?: model)?|coding|"
+    r"conversational|software)(?:[- ]based|[- ]powered)?[- ]agents?|agents? (?:based on|using|with) llms?)\b"
+)
+CODE_MEMORY = re.compile(
+    r"\b(?:memory as code|code as memory|(?:code|repository|repo|project|file(?:[- ]?system)?|executable)"
+    r"[- ](?:based |level |structured )?memor(?:y|ies)|coding agents?|software engineering agents?)\b"
+)
+CODE_STORE = re.compile(
+    r"\b(?:file[- ]?systems?|directory trees?|file hierarch\w*|markdown files?|codebases?|"
+    r"code repositor(?:y|ies)|skill librar(?:y|ies)|reusable (?:programs?|skills?|tools?))\b"
+)
+MULTIMODAL = re.compile(r"\b(?:mllms?|vlms?|(?:multimodal|vision[- ]language|video)(?: large)?(?: language)? models?)\b")
+INTERNAL_MEMORY = re.compile(
+    r"\b(?:(?:native|latent|recurrent|internal|intrinsic|built[- ]in|in[- ]model) (?:\w+ ){0,2}memor(?:y|ies)|"
+    r"memory (?:tokens?|slots?|embeddings?|cells?)|recurrent (?:hidden )?states?|visual kv caches?)\b"
+)
+RESOURCE_MEMORY = re.compile(
+    r"\b(?:(?:gpu|device|peak|shared|on[- ]chip) memory|memory[- ](?:efficient\w*|"
+    r"bound|consumption|footprint|bandwidth|usage|overhead|costs?|savings?|requirements?))\b"
+)
+MEMORY_TOPIC = re.compile(
+    r"\b(?:(?:agentic|agent|episodic|semantic|procedural|visual|latent|persistent|external|"
+    r"long[- ]term|repository|native|recurrent|file[- ]based) memor(?:y|ies)|memory (?:as code|systems?|"
+    r"management|consolidation|organization|tokens?|slots?|banks?)|code as memory|skill librar(?:y|ies))\b"
 )
 CODE_WORLD = re.compile(
     r"\b(?:(?:code(?:[- ](?:based|conditioned))?|executable|programmatic)[- ]world models?"
@@ -219,6 +252,30 @@ def training_interface(text):
     return "Training unclear"
 
 
+def memory_focus(title, text):
+    """Find memory contributions independently of robots and executable world models."""
+    # A resource constraint alone does not establish a memory mechanism.
+    title = RESOURCE_MEMORY.sub("", title)
+    text = RESOURCE_MEMORY.sub("", text)
+    if not (re.search(r"\bmemor(?:y|ies)\b", title) or MEMORY_TOPIC.search(text)):
+        return []
+
+    labels = []
+    agent = AGENT_MEMORY.search(text) or (
+        re.search(r"\b(?:llms?|large language models?)\b", text)
+        and re.search(r"\b(?:agents?|cross[- ]session|cross[- ]task|procedural|episodic)\b", text)
+    )
+    if agent:
+        labels.append("LLM Agent")
+    if MULTIMODAL.search(text) and INTERNAL_MEMORY.search(text):
+        labels.append("Native MLLM")
+    if CODE_MEMORY.search(text) or (CODE_STORE.search(text) and (
+        agent or re.search(r"\b(?:agents?|llms?|language models?)\b", text)
+    )):
+        labels.append("Code Memory")
+    return ["Memory", *labels] if labels else []
+
+
 def world_model_focus(text):
     """Require evidence of both executable state and a supported use case."""
     explicit = any(
@@ -228,7 +285,7 @@ def world_model_focus(text):
     )
     if not explicit and not (re.search(r"\bworld models?\b", text) and WORLD_REPRESENTATION.search(text)):
         return []
-    labels = ["Memory"] if re.search(WORLD_FOCUS["Memory"], text) else []
+    labels = ["Memory", "World Memory"] if re.search(WORLD_FOCUS["Memory"], text) else []
     tasks = [key for key in ("Navigation", "Loco-Manipulation") if re.search(WORLD_FOCUS[key], text)]
     if tasks:
         labels.extend(["RUA", *tasks])
@@ -240,10 +297,9 @@ def classify(paper):
     text = f"{title}. {normalized(paper.abstract)}"
     if re.search(r"\b(?:survey|systematic review|literature review|position paper)\b", title):
         return None
-    # Memory papers can study executable state without a physical robot.
-    focus = world_model_focus(text)
+    focus = list(dict.fromkeys(memory_focus(title, text) + world_model_focus(text)))
     if focus:
-        return "code-world-model", ["Auto", *focus], ["Executable world model", *focus]
+        return "code-world-model", ["Auto", *focus], focus
     # Mentions used only to introduce a comparison do not establish the proposed agent.
     rua_focus = any(
         not re.search(COMPARISON, sentence[:match.start()])
@@ -331,7 +387,7 @@ def latest_row(topic, date, paper, tags, notes):
         interface = next((tag for tag in labels if tag not in {"Auto", "Announced"}), "Training unclear")
         cells.append(interface)
     elif topic == "code-world-model":
-        cells.append(" · ".join(tag for tag in labels if tag in WORLD_FOCUS or tag == "RUA") or "—")
+        cells.append(" · ".join(tag for tag in labels if tag in WORLD_FOCUS or tag in MEMORY_LABELS or tag == "RUA") or "—")
     cells.append(" · ".join(links) or "—")
     return "| " + " | ".join(cells) + " |"
 
@@ -372,8 +428,8 @@ def render_latest(readme, archives):
         table = "\n".join([header, divider, *rows]) if rows else "No papers yet."
         if topic == "code-world-model" and not rows:
             table = (
-                "[**Memory**](papers/code-world-model.md#memory) · Persistent state and scene revisits\n\n"
-                "[**RUA**](papers/code-world-model.md#rua) · Navigation and loco-manipulation"
+                "[**Memory**](papers/code-world-model.md#memory) · LLM Agent · Native MLLM · Code Memory · World Memory\n\n"
+                "[**RUA**](papers/code-world-model.md#rua) · Code world models for navigation and loco-manipulation"
             )
         sections.append(
             f'<a id="{anchor}"></a>\n\n'
